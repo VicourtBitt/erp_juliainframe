@@ -18,6 +18,7 @@ from . import services
 from .client import AsaasClient, AsaasError, is_configured
 from .constants import BillingType
 from .models import AsaasCharge, WebhookEvent
+from .sharing import share_context
 
 logger = logging.getLogger(__name__)
 WEBHOOK_TOKEN_HEADER = "HTTP_ASAAS_ACCESS_TOKEN"  # "asaas-access-token"
@@ -145,6 +146,7 @@ def charge_payment_info(request, pk):
                 boleto = api.get_identification_field(charge.asaas_id)
             except AsaasError as exc:
                 errors.append(f"Boleto: {exc}")
+    share = share_context(charge.installment.transaction, [charge]) if charge.is_open and charge.invoice_url else None
     return render(request, "asaas/payment_info.html",
-                  {"charge": charge, "pix": pix, "boleto": boleto, "errors": errors})
+                  {"charge": charge, "pix": pix, "boleto": boleto, "errors": errors, "share": share})
 

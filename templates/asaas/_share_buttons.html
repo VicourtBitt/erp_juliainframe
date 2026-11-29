@@ -1,0 +1,14 @@
+{# Send buttons for charge links. Context: share (from asaas.sharing.share_context), share_id (unique per page). #}
+<div class="d-flex flex-wrap gap-2">
+  <a class="btn btn-success" href="{{ share.whatsapp_url }}" target="_blank" rel="noopener noreferrer">
+    <i class="bi bi-whatsapp me-1"></i>WhatsApp</a>
+  <a class="btn btn-outline-primary {% if not share.has_email %}disabled{% endif %}" href="{{ share.mailto_url }}"
+     {% if not share.has_email %}aria-disabled="true" tabindex="-1"{% endif %}><i class="bi bi-envelope me-1"></i>E-mail</a>
+  <button class="btn btn-outline-secondary" type="button" data-copy-text="#share-text-{{ share_id }}">
+    <i class="bi bi-clipboard me-1"></i>Copiar mensagem</button>
+</div>
+{% if not share.has_phone %}<div class="form-text">Sem celular válido no cadastro: o WhatsApp abrirá para você escolher o contato.</div>{% endif %}
+{% if not share.has_email %}<div class="form-text">Cadastre o e-mail do cliente para enviar por e-mail.</div>{% endif %}
+<details class="mt-2"><summary class="small text-muted">Ver mensagem</summary>
+  <textarea class="form-control form-control-sm mt-1" id="share-text-{{ share_id }}" rows="8" readonly>{{ share.text }}</textarea>
+</details>

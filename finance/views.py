@@ -174,6 +174,7 @@ def transaction_detail(request, pk):
     from asaas.client import is_configured
     from asaas.constants import BillingType
     from asaas.services import chargeable_installments
+    from asaas.sharing import share_context, shareable_charges
 
     obj = get_object_or_404(Transaction.objects.select_related("category", "client"), pk=pk)
     installments = list(obj.installments.prefetch_related("asaas_charges").order_by("number"))
@@ -189,6 +190,7 @@ def transaction_detail(request, pk):
             "asaas_configured": is_configured(),
             "billing_types": BillingType.choices,
             "chargeable_count": len(chargeable_installments(obj)),
+            "share": share_context(obj, shareable_charges(obj)),
         },
     )
 
