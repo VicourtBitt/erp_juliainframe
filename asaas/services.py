@@ -157,6 +157,7 @@ def apply_payment(charge: AsaasCharge, data: dict):
     if charge.status in PAID_STATUSES and installment.status != Installment.Status.PAID:
         installment.mark_paid(_payment_date(data) or timezone.localdate())
         db_transaction.on_commit(lambda: auto_receipt(installment.pk))
+        db_transaction.on_commit(lambda: _notify_payment(installment.pk))
     elif previous in PAID_STATUSES and charge.status not in PAID_STATUSES:
         # Refund / chargeback / "received in cash" undone: money is no longer in.
         if installment.status == Installment.Status.PAID:
@@ -248,6 +249,15 @@ def get_balance(api: AsaasClient | None = None) -> Decimal | None:
     balance = Decimal(str(data.get("balance", 0)))
     cache.set("asaas:balance", balance, 300)
     return balance
+
+
+def _notify_payment(installment_id: int):
+    from telegram_bot.notify import payment_received
+
+    try:
+        payment_received(installment_id)
+    except Exception:  # a notification must never break payment processing
+        logger.exception("Payment notification failed")
 
 
 # --- automatic receipts ----------------------------------------------------------

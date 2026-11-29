@@ -52,6 +52,7 @@ INSTALLED_APPS = [
     "market",
     "clients",
     "asaas",
+    "telegram_bot",
 ]
 
 MIDDLEWARE = [
@@ -209,6 +210,13 @@ ASAAS_AUTO_RECEIPT = env_bool("ASAAS_AUTO_RECEIPT", True)
 RECEIPT_PAYEE_NAME = os.getenv("RECEIPT_PAYEE_NAME", "")
 RECEIPT_PAYEE_DOCUMENT = os.getenv("RECEIPT_PAYEE_DOCUMENT", "")
 RECEIPT_LOCATION = os.getenv("RECEIPT_LOCATION", "")
+
+# --- Telegram bot ------------------------------------------------------------
+# Token from @BotFather; the secret is any random string, checked on every
+# webhook call; only the listed chat IDs can use the bot (comma-separated).
+TELEGRAM_BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "")
+TELEGRAM_WEBHOOK_SECRET = os.getenv("TELEGRAM_WEBHOOK_SECRET", "")
+TELEGRAM_ALLOWED_CHAT_IDS = [int(x) for x in env_list("TELEGRAM_ALLOWED_CHAT_IDS") if x.lstrip("-").isdigit()]
 
 # --- External e-signature dashboards -------------------------------------
 AUTENTIQUE_URL = os.getenv("AUTENTIQUE_URL", "https://painel.autentique.com.br/documentos/todos")
