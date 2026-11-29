@@ -127,6 +127,11 @@ charged through [Asaas](https://www.asaas.com) from its page in the audit:
 - **Automatic receipt.** When a payment is confirmed, a PDF receipt is generated for the
   installment. Set `RECEIPT_PAYEE_NAME`, `RECEIPT_PAYEE_DOCUMENT` and `RECEIPT_LOCATION`, or issue
   one receipt manually first so they can be copied from it. `ASAAS_AUTO_RECEIPT=0` turns this off.
+- **Sending payment links.** The sale page has an "Enviar links de pagamento" panel. It builds a
+  message with one Asaas invoice link per open installment, with WhatsApp (`wa.me`), e-mail
+  (`mailto:`) and copy buttons. Each charge's Pix/boleto page can send just that installment. The
+  app doesn't send anything itself: the buttons open your own WhatsApp or mail app. Paid and
+  cancelled charges are left out of the message.
 - **Reconciliation.** `python manage.py asaas_sync` re-reads every open charge, in case a webhook
   was missed. Schedule it daily next to `ping_db`. The `/asaas/` page shows the balance, charges,
   recent webhook events and a "sync now" button.

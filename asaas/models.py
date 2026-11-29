@@ -1,6 +1,8 @@
 from django.db import models
 
-from .constants import DELETED_STATUS, FINAL_STATUSES, PAID_STATUSES, STATUS_LABELS, BillingType
+from .constants import (
+    BILLING_SHORT_LABELS, DELETED_STATUS, FINAL_STATUSES, PAID_STATUSES, STATUS_LABELS, BillingType,
+)
 
 
 class AsaasCharge(models.Model):
@@ -39,6 +41,10 @@ class AsaasCharge(models.Model):
     @property
     def is_paid(self):
         return self.status in PAID_STATUSES
+
+    @property
+    def billing_short_label(self):
+        return BILLING_SHORT_LABELS.get(self.billing_type, self.billing_type)
 
     @property
     def status_label(self):

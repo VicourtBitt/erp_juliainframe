@@ -10,6 +10,14 @@ class BillingType(models.TextChoices):
     CREDIT_CARD = "CREDIT_CARD", "Cartão de crédito"
 
 
+# Compact labels for tables.
+BILLING_SHORT_LABELS = {
+    "UNDEFINED": "Pix/boleto/cartão",
+    "PIX": "Pix",
+    "BOLETO": "Boleto",
+    "CREDIT_CARD": "Cartão",
+}
+
 # Payment statuses that mean the money was received.
 PAID_STATUSES = {"RECEIVED", "CONFIRMED", "RECEIVED_IN_CASH"}
 # Statuses after which nothing else is expected (sync skips them).
