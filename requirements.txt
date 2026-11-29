@@ -20,8 +20,8 @@ requests>=2.32
 Markdown>=3.9
 bleach>=6.2
 
-# Optional: S3-compatible media storage (set AWS_STORAGE_BUCKET_NAME)
-# django-storages[boto3]>=1.14
-# Optional: one-off migration from the Streamlit app (manage.py import_legacy)
-# supabase>=2.22
-# pymongo>=4.15
+# S3-compatible file storage (Supabase Storage, R2...; enabled by AWS_STORAGE_BUCKET_NAME)
+django-storages[boto3]>=1.14
+# Legacy import from the Streamlit app (manage.py import_legacy) and ping_db's Mongo ping
+supabase>=2.22
+pymongo>=4.15
