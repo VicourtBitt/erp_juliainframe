@@ -27,8 +27,9 @@
         <form method="post">{% csrf_token %}
           {% include "core/form_errors.html" %}
           <div class="row">
-            <div class="col-md-6">{% include "core/field.html" with field=form.description %}</div>
-            <div class="col-md-6">{% include "core/field.html" with field=form.category %}</div>
+            <div class="col-md-4">{% include "core/field.html" with field=form.description %}</div>
+            <div class="col-md-4">{% include "core/field.html" with field=form.client %}</div>
+            <div class="col-md-4">{% include "core/field.html" with field=form.category %}</div>
             <div class="col-md-4">{% include "core/field.html" with field=form.total_amount %}</div>
             <div class="col-md-4">{% include "core/field.html" with field=form.transaction_date %}</div>
             <div class="col-md-4">{% include "core/field.html" with field=form.installments_count %}</div>

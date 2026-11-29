@@ -16,6 +16,7 @@ Jinja2>=3.1
 # AI + market data
 google-genai>=1.0
 yfinance>=0.2.66
+requests>=2.32
 Markdown>=3.9
 bleach>=6.2
 

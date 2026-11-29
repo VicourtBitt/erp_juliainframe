@@ -32,6 +32,10 @@ class Transaction(models.Model):
     category = models.ForeignKey(
         Category, verbose_name="categoria", on_delete=models.PROTECT, related_name="transactions"
     )
+    client = models.ForeignKey(
+        "clients.Client", verbose_name="cliente", null=True, blank=True, on_delete=models.PROTECT,
+        related_name="transactions",
+    )
     # Denormalised from the category at creation time so history stays
     # consistent if a category is later edited.
     type = models.CharField("tipo", max_length=10, choices=EntryType.choices, editable=False)
@@ -58,9 +62,12 @@ class Transaction(models.Model):
 
     @classmethod
     @transaction.atomic
-    def create_with_installments(cls, *, description, category, total_amount, transaction_date, installments_count):
+    def create_with_installments(
+        cls, *, description, category, total_amount, transaction_date, installments_count, client=None
+    ):
         obj = cls.objects.create(
             description=description,
+            client=client,
             category=category,
             type=category.type,
             total_amount=total_amount,

@@ -1,0 +1,55 @@
+{% extends "base.html" %}{% load brl %}
+{% block title %}Asaas{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div><h1><i class="bi bi-credit-card me-2"></i>Asaas</h1>
+    <p class="text-muted mb-0">Cobranças por Pix, boleto e cartão, com baixa automática das parcelas.</p></div>
+  {% if configured %}<form method="post" action="{% url 'asaas:sync' %}">{% csrf_token %}
+    <button class="btn btn-outline-primary"><i class="bi bi-arrow-repeat me-1"></i>Sincronizar agora</button></form>{% endif %}
+</div>
+<div class="row g-3 mb-3">
+  <div class="col-md-4"><div class="card kpi h-100"><div class="card-body"><div class="kpi-label">Conexão</div>
+    {% if configured %}<div class="kpi-value fs-5 text-success">Configurada</div><small class="text-muted">Ambiente: {% if environment == "production" %}produção{% else %}sandbox (testes){% endif %}</small>
+    {% else %}<div class="kpi-value fs-5 text-danger">Não configurada</div><small class="text-muted">Defina <code>ASAAS_API_KEY</code>.</small>{% endif %}
+  </div></div></div>
+  <div class="col-md-4"><div class="card kpi h-100"><div class="card-body"><div class="kpi-label">Saldo na conta</div>
+    <div class="kpi-value">{% if balance is not None %}{{ balance|brl }}{% else %}—{% endif %}</div></div></div></div>
+  <div class="col-md-4"><div class="card kpi h-100"><div class="card-body"><div class="kpi-label">Webhook</div>
+    {% if webhook_ready %}<div class="kpi-value fs-6 text-success">Token configurado</div>{% else %}<div class="kpi-value fs-6 text-danger">Defina <code>ASAAS_WEBHOOK_TOKEN</code></div>{% endif %}
+    <small class="text-muted d-block text-break">URL: <code>{{ webhook_url }}</code></small></div></div></div>
+</div>
+<details class="card card-body mb-3"><summary class="fw-semibold">Como configurar</summary>
+  <ol class="small mt-2 mb-0">
+    <li>No painel do Asaas (sandbox primeiro), gere uma chave em <em>Integrações → Chave de API</em> e defina <code>ASAAS_API_KEY</code> e <code>ASAAS_ENVIRONMENT</code> (<code>sandbox</code> ou <code>production</code>).</li>
+    <li>Em <em>Integrações → Webhooks</em>, crie um webhook para cobranças apontando para a URL acima, com o mesmo token definido em <code>ASAAS_WEBHOOK_TOKEN</code>.</li>
+    <li>Agende <code>python manage.py asaas_sync</code> diariamente (Heroku Scheduler) como garantia caso algum webhook se perca.</li>
+    <li>Para recibos automáticos, defina <code>RECEIPT_PAYEE_NAME</code>, <code>RECEIPT_PAYEE_DOCUMENT</code> e <code>RECEIPT_LOCATION</code> (ou emita um recibo manual antes).</li>
+  </ol>
+</details>
+<div class="row g-3">
+  <div class="col-xl-8"><div class="card">
+    <div class="card-header bg-white d-flex justify-content-between align-items-center"><span class="fw-semibold">Cobranças</span>
+      <form method="get"><select class="form-select form-select-sm" name="status" onchange="this.form.submit()">
+        <option value="">Todas</option><option value="open" {% if status == "open" %}selected{% endif %}>Em aberto</option>
+        <option value="OVERDUE" {% if status == "OVERDUE" %}selected{% endif %}>Vencidas</option>
+        <option value="RECEIVED" {% if status == "RECEIVED" %}selected{% endif %}>Recebidas</option>
+        <option value="CONFIRMED" {% if status == "CONFIRMED" %}selected{% endif %}>Confirmadas</option>
+        <option value="DELETED" {% if status == "DELETED" %}selected{% endif %}>Canceladas</option></select></form></div>
+    <div class="table-responsive"><table class="table table-sm mb-0">
+      <thead><tr><th>Venda</th><th>Cliente</th><th>Vencimento</th><th class="text-end">Valor</th><th>Status</th></tr></thead>
+      <tbody>{% for c in charges %}<tr>
+        <td><a href="{% url 'finance:transaction_detail' c.installment.transaction_id %}">{{ c.installment.transaction.description }}</a> <small class="text-muted">{{ c.installment.number }}/{{ c.installment.transaction.installments_count }}</small></td>
+        <td>{{ c.installment.transaction.client|default:"—" }}</td><td>{{ c.due_date|date:"d/m/Y" }}</td><td class="text-end">{{ c.value|brl }}</td>
+        <td><span class="badge {% if c.is_paid %}text-bg-success{% elif c.status == 'OVERDUE' %}text-bg-danger{% elif c.is_active %}text-bg-warning{% else %}text-bg-secondary{% endif %}">{{ c.status_label }}</span></td>
+      </tr>{% empty %}<tr><td colspan="5" class="text-muted">Nenhuma cobrança. Gere cobranças na página de uma venda.</td></tr>{% endfor %}</tbody>
+    </table></div>
+    {% include "core/pagination.html" with page=charges extra_class="p-2 border-top" %}
+  </div></div>
+  <div class="col-xl-4"><div class="card"><div class="card-header bg-white fw-semibold">Últimos eventos do webhook</div>
+    <ul class="list-group list-group-flush small">
+      {% for e in events %}<li class="list-group-item"><div class="d-flex justify-content-between"><code>{{ e.event }}</code><span class="text-muted">{{ e.received_at|date:"d/m H:i" }}</span></div>
+        <span class="text-muted">{{ e.payment_id|default:"—" }}</span>{% if e.error %}<div class="text-danger">{{ e.error|truncatechars:120 }}</div>{% elif not e.processed_at %}<div class="text-warning">não processado</div>{% endif %}</li>
+      {% empty %}<li class="list-group-item text-muted">Nenhum evento recebido ainda.</li>{% endfor %}
+    </ul></div></div>
+</div>
+{% endblock %}

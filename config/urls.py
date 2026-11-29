@@ -13,6 +13,8 @@ urlpatterns = [
     path("recibos/", include("receipts.urls")),
     path("contratos/", include("contracts.urls")),
     path("mercado/", include("market.urls")),
+    path("clientes/", include("clients.urls")),
+    path("asaas/", include("asaas.urls")),
 ]
 
 if settings.DEBUG:

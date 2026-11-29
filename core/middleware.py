@@ -2,7 +2,8 @@ from django.conf import settings
 from django.contrib.auth.views import redirect_to_login
 
 # Paths reachable without being logged in.
-PUBLIC_PREFIXES = ("/login/", "/admin/", "/static/")
+# The Asaas webhook authenticates with its own token (see asaas.views.webhook).
+PUBLIC_PREFIXES = ("/login/", "/admin/", "/static/", "/asaas/webhook/")
 
 
 class LoginRequiredMiddleware:

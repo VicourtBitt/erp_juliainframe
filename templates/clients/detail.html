@@ -1,0 +1,32 @@
+{% extends "base.html" %}{% load brl %}
+{% block title %}{{ client }}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div><a href="{% url 'clients:list' %}" class="small"><i class="bi bi-arrow-left"></i> Clientes</a>
+    <h1>{{ client }}</h1>
+    <p class="text-muted mb-0">{{ client.document_display }}{% if client.email %} · {{ client.email }}{% endif %}{% if client.phone %} · {{ client.phone }}{% endif %}</p></div>
+  <div class="d-flex gap-2">
+    <a class="btn btn-outline-primary" href="{% url 'clients:edit' client.pk %}"><i class="bi bi-pencil me-1"></i>Editar</a>
+    <a class="btn btn-outline-danger" href="{% url 'clients:delete' client.pk %}" title="Apagar" aria-label="Apagar"><i class="bi bi-trash"></i></a>
+  </div>
+</div>
+<div class="row g-3 mb-3">
+  <div class="col-md-4"><div class="card kpi"><div class="card-body"><div class="kpi-label">Total vendido</div><div class="kpi-value">{{ totals.billed|brl }}</div></div></div></div>
+  <div class="col-md-4"><div class="card kpi"><div class="card-body"><div class="kpi-label">Recebido</div><div class="kpi-value text-success">{{ totals.paid|brl }}</div></div></div></div>
+  <div class="col-md-4"><div class="card kpi"><div class="card-body"><div class="kpi-label">Em aberto</div><div class="kpi-value {% if totals.open %}text-danger{% endif %}">{{ totals.open|brl }}</div></div></div></div>
+</div>
+<div class="row g-3">
+  <div class="col-lg-7"><div class="card"><div class="card-header bg-white fw-semibold">Vendas</div>
+    <div class="table-responsive"><table class="table table-sm mb-0"><tbody>
+      {% for t in sales %}<tr><td>{{ t.transaction_date|date:"d/m/Y" }}</td><td><a href="{% url 'finance:transaction_detail' t.pk %}">{{ t.description }}</a></td><td>{{ t.category.name }}</td><td class="text-end">{{ t.total_amount|brl }}</td></tr>
+      {% empty %}<tr><td class="text-muted">Nenhuma venda. Ao lançar uma venda no <a href="{% url 'finance:dashboard' %}#novo">dashboard</a>, selecione este cliente.</td></tr>{% endfor %}
+    </tbody></table></div></div></div>
+  <div class="col-lg-5"><div class="card"><div class="card-header bg-white fw-semibold">Parcelas em aberto</div>
+    <ul class="list-group list-group-flush">
+      {% for i in open_installments %}<li class="list-group-item d-flex justify-content-between"><span>{{ i.transaction.description }} <small class="text-muted">{{ i.number }}/{{ i.transaction.installments_count }} · {{ i.due_date|date:"d/m/Y" }}</small></span><span class="{% if i.is_overdue %}status-overdue{% endif %}">{{ i.amount|brl }}</span></li>
+      {% empty %}<li class="list-group-item text-muted">Nada em aberto.</li>{% endfor %}
+    </ul></div>
+    {% if client.notes %}<div class="card card-body mt-3"><h2 class="h6">Observações</h2><div class="prewrap small">{{ client.notes }}</div></div>{% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -88,6 +88,37 @@ The importer reads Supabase `categories`, `transactions`, `installments`, `contr
 kept as they were, not re-rendered. Transactions without a category go to a "Sem Categoria"
 category.
 
+## Clients and Asaas payments
+
+`/clientes/` holds the client registry (CPF/CNPJ validated). A sale linked to a client can be
+charged through [Asaas](https://www.asaas.com) from its page in the audit:
+
+- **One Asaas charge per pending installment.** Pix, boleto, card or "customer chooses". Past due
+  dates are charged with today's date, because Asaas doesn't accept past ones. The client is
+  created in Asaas on the first charge.
+- **Webhook (`/asaas/webhook/`).** Installments are marked paid, reverted on refunds or chargebacks,
+  and charges are marked cancelled. Events are authenticated by the `asaas-access-token` header,
+  stored, and processed only once, even when Asaas resends them.
+- **Automatic receipt.** When a payment is confirmed, a PDF receipt is generated for the
+  installment. Set `RECEIPT_PAYEE_NAME`, `RECEIPT_PAYEE_DOCUMENT` and `RECEIPT_LOCATION`, or issue
+  one receipt manually first so they can be copied from it. `ASAAS_AUTO_RECEIPT=0` turns this off.
+- **Reconciliation.** `python manage.py asaas_sync` re-reads every open charge, in case a webhook
+  was missed. Schedule it daily next to `ping_db`. The `/asaas/` page shows the balance, charges,
+  recent webhook events and a "sync now" button.
+
+Setup (sandbox first):
+
+1. Create an API key in the Asaas panel (Integrações → Chave de API). Set `ASAAS_API_KEY` and
+   `ASAAS_ENVIRONMENT=sandbox`.
+2. Create a payments webhook pointing to `https://<your-app>/asaas/webhook/`. Give it a token and
+   set the same value in `ASAAS_WEBHOOK_TOKEN`.
+3. Charge a test sale, then simulate the payment in the sandbox panel.
+
+> The API details (base URLs, `access_token` header, field names, status and event names) live in
+> `asaas/client.py` and `asaas/constants.py`. They were written from knowledge of the Asaas v3 API
+> without access to the docs, and tested only against a fake API. Verify them against
+> https://docs.asaas.com in the sandbox before going to production.
+
 ## Deploying (Heroku-like)
 
 - The `Procfile` runs migrations on release and serves the app with gunicorn. WhiteNoise serves the

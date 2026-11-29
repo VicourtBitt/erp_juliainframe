@@ -5,6 +5,7 @@
   <div>
     <a href="{% url 'finance:audit' %}" class="small"><i class="bi bi-arrow-left"></i> Auditoria</a>
     <h1>{{ transaction.description }}</h1>
+    {% if transaction.client %}<p class="text-muted mb-0"><i class="bi bi-person me-1"></i><a href="{{ transaction.client.get_absolute_url }}">{{ transaction.client }}</a> · {{ transaction.client.document_display }}</p>{% endif %}
   </div>
   <div class="d-flex gap-2">
     <a class="btn btn-outline-primary" href="{% url 'finance:transaction_edit' transaction.pk %}"><i class="bi bi-pencil me-1"></i>Editar</a>
@@ -17,12 +18,52 @@
   <div class="col-6 col-md-3"><div class="card kpi"><div class="card-body"><div class="kpi-label">Valor total</div><div class="kpi-value fs-5">{{ transaction.total_amount|brl }}</div></div></div></div>
   <div class="col-6 col-md-3"><div class="card kpi"><div class="card-body"><div class="kpi-label">Quitado</div><div class="kpi-value fs-5">{{ transaction.paid_amount|brl }}</div></div></div></div>
 </div>
+
+{% if transaction.type == "sale" %}
+<div class="card card-body mb-3">
+  <h2 class="h6"><i class="bi bi-credit-card me-1"></i>Cobrança via Asaas</h2>
+  {% if not asaas_configured %}
+    <p class="text-muted mb-0">Configure <code>ASAAS_API_KEY</code> para gerar cobranças. Veja a página <a href="{% url 'asaas:overview' %}">Asaas</a>.</p>
+  {% elif not transaction.client %}
+    <p class="mb-0">Associe um cliente a esta venda (<a href="{% url 'finance:transaction_edit' transaction.pk %}">editar</a>) para poder cobrá-lo pelo Asaas.</p>
+  {% elif chargeable_count %}
+    <form method="post" action="{% url 'asaas:charge_create' transaction.pk %}" class="row g-2 align-items-end"
+          onsubmit="this.querySelector('button').disabled=true">{% csrf_token %}
+      <div class="col-md-5"><label class="form-label small mb-0" for="billing_type">Forma de pagamento</label>
+        <select class="form-select" id="billing_type" name="billing_type">
+          {% for v, l in billing_types %}<option value="{{ v }}">{{ l }}</option>{% endfor %}
+        </select></div>
+      <div class="col-md-7"><button class="btn btn-primary"><i class="bi bi-send me-1"></i>Gerar {{ chargeable_count }} cobrança(s)</button></div>
+      <div class="form-text">Uma cobrança por parcela pendente. Vencimentos já passados são cobrados com vencimento hoje.
+        O Asaas notifica o cliente conforme as configurações da sua conta.</div>
+    </form>
+  {% else %}
+    <p class="text-muted mb-0">Todas as parcelas pendentes já possuem cobrança no Asaas.</p>
+  {% endif %}
+</div>
+{% endif %}
+
 <div class="card"><div class="card-header bg-white fw-semibold">Parcelas · operação em {{ transaction.transaction_date|date:"d/m/Y" }}</div>
 <div class="table-responsive"><table class="table table-sm mb-0">
-  <thead><tr><th>Nº</th><th class="text-end">Valor</th><th>Vencimento</th><th>Status</th><th>Pagamento</th><th></th></tr></thead>
+  <thead><tr><th>Nº</th><th class="text-end">Valor</th><th>Vencimento</th><th>Status</th><th>Pagamento</th>{% if transaction.type == "sale" %}<th>Asaas</th>{% endif %}<th></th></tr></thead>
   <tbody>{% for i in installments %}
     <tr><td>{{ i.number }}</td><td class="text-end">{{ i.amount|brl }}</td><td>{{ i.due_date|date:"d/m/Y" }}</td>
       <td>{% include "finance/_status_badge.html" with inst=i %}</td><td>{{ i.payment_date|date:"d/m/Y"|default:"—" }}</td>
+      {% if transaction.type == "sale" %}
+      <td class="text-nowrap">
+        {% with c=i.charge %}{% if c %}
+          <span class="badge {% if c.is_paid %}text-bg-success{% elif c.status == 'OVERDUE' %}text-bg-danger{% elif c.is_active %}text-bg-warning{% else %}text-bg-secondary{% endif %}">{{ c.status_label }}</span>
+          <small class="text-muted">{{ c.get_billing_type_display }}</small>
+          {% if c.invoice_url %}<a class="ms-1" href="{{ c.invoice_url }}" target="_blank" rel="noopener" title="Fatura"><i class="bi bi-box-arrow-up-right"></i></a>{% endif %}
+          {% if c.is_open %}
+            <a class="btn btn-sm btn-outline-secondary py-0 ms-1" href="{% url 'asaas:charge_info' c.pk %}" title="Pix / boleto">Pix/boleto</a>
+            <form method="post" action="{% url 'asaas:charge_refresh' c.pk %}" class="d-inline">{% csrf_token %}<button class="btn btn-sm btn-link py-0" title="Atualizar status"><i class="bi bi-arrow-clockwise"></i><span class="visually-hidden">Atualizar</span></button></form>
+            <form method="post" action="{% url 'asaas:charge_cancel' c.pk %}" class="d-inline" onsubmit="return confirm('Cancelar esta cobrança no Asaas?')">{% csrf_token %}<button class="btn btn-sm btn-link text-danger py-0" title="Cancelar cobrança"><i class="bi bi-x-circle"></i><span class="visually-hidden">Cancelar</span></button></form>
+          {% endif %}
+        {% else %}<span class="text-muted">—</span>{% endif %}{% endwith %}
+        {% if i.receipt %}<a class="ms-1" href="{% url 'receipts:detail' i.receipt.pk %}" title="Recibo"><i class="bi bi-receipt"></i></a>{% endif %}
+      </td>
+      {% endif %}
       <td class="text-end">{% include "finance/_status_toggle.html" with inst=i %}</td></tr>
   {% endfor %}</tbody>
 </table></div></div>
