@@ -30,12 +30,19 @@ class ContractTemplate(models.Model):
 class GeneratedContract(models.Model):
     """A contract drafted by the AI. Persisted, unlike the Streamlit version."""
 
+    class Status(models.TextChoices):
+        GENERATING = "generating", "Gerando"
+        READY = "ready", "Pronto"
+        FAILED = "failed", "Falhou"
+
     title = models.CharField("título", max_length=255)
+    status = models.CharField(max_length=12, choices=Status.choices, default=Status.READY)
+    error = models.TextField("erro da geração", blank=True)
     prompt_context = models.TextField("contexto informado")
     source_template = models.ForeignKey(
         ContractTemplate, null=True, blank=True, on_delete=models.SET_NULL, related_name="generated_contracts"
     )
-    template_html = models.TextField("HTML (Jinja2)")
+    template_html = models.TextField("HTML (Jinja2)", blank=True)
     fields = models.JSONField("campos variáveis", default=list, blank=True)
     values = models.JSONField("valores preenchidos", default=dict, blank=True)
     final_html = models.TextField("HTML final", blank=True)
@@ -53,6 +60,21 @@ class GeneratedContract(models.Model):
 
     def get_absolute_url(self):
         return reverse("contracts:generated_detail", args=[self.pk])
+
+    @property
+    def is_ready(self):
+        return self.status == self.Status.READY
+
+    @property
+    def is_stuck(self):
+        """Still "generating" long after the AI timeout: the job died (e.g. dyno restart)."""
+        from datetime import timedelta
+
+        from django.conf import settings
+        from django.utils import timezone
+
+        limit = timedelta(seconds=settings.AI_BACKGROUND_TIMEOUT_SECONDS + 60)
+        return self.status == self.Status.GENERATING and timezone.now() - self.updated_at > limit
 
     @property
     def is_final(self):

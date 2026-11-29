@@ -4,7 +4,7 @@ from django.conf import settings
 from django.contrib import messages
 from django.core.files.base import ContentFile
 from django.db.models import Count, Q, Sum
-from django.http import FileResponse, Http404, HttpResponse
+from django.http import FileResponse, Http404, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
@@ -12,7 +12,7 @@ from django.utils.text import slugify
 from django.views.decorators.http import require_POST
 from django.views.decorators.clickjacking import xframe_options_sameorigin
 
-from core.ai import AIError, generate_text
+from core.background import run_in_background
 from core.pagination import paginate
 
 from .exporters import html_to_docx, html_to_pdf
@@ -25,8 +25,8 @@ from .forms import (
     TemplateHtmlForm,
 )
 from .models import Contract, ContractTemplate, GeneratedContract
-from .prompts import build_contract_prompt
-from .rendering import ContractRenderError, extract_canvases, merge_fields, render_contract, strip_scripts
+from .tasks import generate_contract
+from .rendering import ContractRenderError, merge_fields, render_contract, strip_scripts
 
 # Served documents may contain arbitrary HTML (AI output, uploads): render them
 # in a sandbox with no scripts, no forms and no network access except images.
@@ -88,24 +88,20 @@ def creator(request):
     if request.method == "POST":
         form = CreatorForm(request.POST)
         if form.is_valid():
-            context = form.cleaned_data["context"]
-            try:
-                parsed = extract_canvases(generate_text(build_contract_prompt(context)))
-            except AIError as exc:
-                messages.error(request, str(exc))
+            # Generation takes longer than Heroku's 30 s request limit: save a draft
+            # in "generating" state, run the AI call in the background, and let the
+            # draft page poll until it's ready.
+            if not settings.GEMINI_API_KEY:
+                messages.error(request, "GEMINI_API_KEY não configurada. Defina a variável de ambiente para usar a IA.")
             else:
-                if not parsed.html:
-                    messages.error(request, "A IA não retornou um contrato em HTML válido. Tente novamente.")
-                else:
-                    obj = GeneratedContract.objects.create(
-                        title=parsed.title or "Contrato gerado",
-                        prompt_context=context,
-                        source_template=form.cleaned_data.get("template"),
-                        template_html=parsed.html,
-                        fields=parsed.fields,
-                    )
-                    messages.success(request, "Contrato gerado! Preencha os campos variáveis para finalizar.")
-                    return redirect(obj)
+                obj = GeneratedContract.objects.create(
+                    title="Contrato em geração…",
+                    status=GeneratedContract.Status.GENERATING,
+                    prompt_context=form.cleaned_data["context"],
+                    source_template=form.cleaned_data.get("template"),
+                )
+                run_in_background(generate_contract, obj.pk)
+                return redirect(obj)
     else:
         initial = {}
         template_id = request.GET.get("template")
@@ -133,8 +129,18 @@ def generated_list(request):
     )
 
 
+def _mark_if_stuck(obj):
+    if obj.is_stuck:
+        obj.status = GeneratedContract.Status.FAILED
+        obj.error = "A geração foi interrompida (o servidor reiniciou durante o processo). Tente novamente."
+        obj.save(update_fields=["status", "error", "updated_at"])
+
+
 def generated_detail(request, pk):
     obj = get_object_or_404(GeneratedContract, pk=pk)
+    _mark_if_stuck(obj)
+    if not obj.is_ready:
+        return render(request, "contracts/generated_pending.html", {"contract": obj})
     form = FieldValuesForm(request.POST or None, contract=obj)
     if request.method == "POST" and form.is_valid():
         obj.values = {name: form.cleaned_data.get(name, "") for name in obj.fields}
@@ -168,6 +174,8 @@ def generated_detail(request, pk):
 @xframe_options_sameorigin
 def generated_preview(request, pk):
     obj = get_object_or_404(GeneratedContract, pk=pk)
+    if not obj.is_ready:
+        return _sandboxed_html("<p style='font-family:sans-serif'>Contrato ainda não disponível.</p>")
     try:
         document = (
             obj.final_html
@@ -181,6 +189,8 @@ def generated_preview(request, pk):
 
 def generated_edit_html(request, pk):
     obj = get_object_or_404(GeneratedContract, pk=pk)
+    if not obj.is_ready:
+        return redirect(obj)
     form = TemplateHtmlForm(request.POST or None, instance=obj)
     if request.method == "POST" and form.is_valid():
         obj = form.save(commit=False)
@@ -200,6 +210,8 @@ def generated_edit_html(request, pk):
 
 def generated_download(request, pk, fmt):
     obj = get_object_or_404(GeneratedContract, pk=pk)
+    if not obj.is_ready:
+        return redirect(obj)
     if not obj.is_final:
         messages.error(request, "Finalize o contrato antes de baixar.")
         return redirect(obj)
@@ -222,6 +234,8 @@ def generated_download(request, pk, fmt):
 @require_POST
 def generated_archive(request, pk):
     obj = get_object_or_404(GeneratedContract, pk=pk)
+    if not obj.is_ready:
+        return redirect(obj)
     if not obj.is_final:
         messages.error(request, "Finalize o contrato antes de arquivá-lo.")
         return redirect(obj)
@@ -238,6 +252,24 @@ def generated_archive(request, pk):
     contract.save()
     messages.success(request, f"Contrato '{contract.name}' salvo no arquivo de contratos.")
     return redirect("contracts:archive")
+
+
+def generated_status(request, pk):
+    """Polled by the "generating" page."""
+    obj = get_object_or_404(GeneratedContract, pk=pk)
+    _mark_if_stuck(obj)
+    return JsonResponse({"status": obj.status})
+
+
+@require_POST
+def generated_retry(request, pk):
+    obj = get_object_or_404(GeneratedContract, pk=pk)
+    _mark_if_stuck(obj)
+    if obj.status == GeneratedContract.Status.FAILED:
+        obj.status, obj.error = GeneratedContract.Status.GENERATING, ""
+        obj.save(update_fields=["status", "error", "updated_at"])
+        run_in_background(generate_contract, obj.pk)
+    return redirect(obj)
 
 
 def generated_delete(request, pk):

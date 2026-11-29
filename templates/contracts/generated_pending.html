@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}{% if contract.status == "failed" %}Falha na geração{% else %}Gerando contrato…{% endif %}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div><a href="{% url 'contracts:generated_list' %}" class="small"><i class="bi bi-arrow-left"></i> Contratos gerados</a>
+    <h1>{% if contract.status == "failed" %}Não foi possível gerar o contrato{% else %}Gerando contrato com IA…{% endif %}</h1></div>
+  <a class="btn btn-outline-danger" href="{% url 'contracts:generated_delete' contract.pk %}" title="Apagar" aria-label="Apagar"><i class="bi bi-trash"></i></a>
+</div>
+{% if contract.status == "failed" %}
+  <div class="alert alert-danger">{{ contract.error|default:"Erro desconhecido." }}</div>
+  <form method="post" action="{% url 'contracts:generated_retry' contract.pk %}" class="mb-3">{% csrf_token %}
+    <button class="btn btn-primary"><i class="bi bi-arrow-repeat me-1"></i>Tentar novamente</button>
+    <a class="btn btn-outline-secondary" href="{% url 'contracts:creator' %}">Voltar ao criador</a>
+  </form>
+{% else %}
+  <div class="card card-body mb-3 d-flex flex-row align-items-center gap-3" role="status" aria-live="polite">
+    <div class="spinner-border text-primary" aria-hidden="true"></div>
+    <div><div class="fw-semibold">A IA está redigindo o contrato.</div>
+      <div class="text-muted small">Isso costuma levar de 30 segundos a 2 minutos. Esta página atualiza sozinha; você pode navegar e voltar depois pela lista de contratos gerados.</div></div>
+  </div>
+{% endif %}
+<details class="card card-body"><summary class="fw-semibold">Contexto enviado à IA</summary><div class="prewrap small mt-2">{{ contract.prompt_context }}</div></details>
+{% endblock %}
+{% block scripts %}{% if contract.status == "generating" %}
+<script>
+(function () {
+  const url = "{% url 'contracts:generated_status' contract.pk %}";
+  async function poll() {
+    try {
+      const r = await fetch(url, { headers: { Accept: "application/json" } });
+      if (r.ok && (await r.json()).status !== "generating") return window.location.reload();
+    } catch (e) { /* network hiccup: keep polling */ }
+    setTimeout(poll, 3000);
+  }
+  setTimeout(poll, 3000);
+})();
+</script>
+<noscript><meta http-equiv="refresh" content="5"></noscript>
+{% endif %}{% endblock %}
