@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% load static %}
+{% block title %}Acesso bloqueado{% endblock %}
+{% block anon_content %}
+<div class="mx-auto text-center" style="max-width:420px">
+  <span class="d-inline-block bg-dark rounded-3 px-3 py-2 mb-3"><img src="{% static 'img/app_logo.png' %}" alt="JuContract" height="56"></span>
+  <div class="card shadow-sm"><div class="card-body p-4">
+    <h1 class="h5"><i class="bi bi-shield-lock me-1"></i>Muitas tentativas de login</h1>
+    <p class="mb-2">Este acesso foi bloqueado temporariamente após várias senhas incorretas.</p>
+    <p class="text-muted small mb-0">Tente novamente em {{ cooloff_time|default:"alguns minutos" }}.
+      Se foi você, aguarde ou peça a um administrador para liberar o acesso.</p>
+  </div></div>
+</div>
+{% endblock %}

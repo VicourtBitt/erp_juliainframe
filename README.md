@@ -149,6 +149,23 @@ Setup (sandbox first):
 > without access to the docs, and tested only against a fake API. Verify them against
 > https://docs.asaas.com in the sandbox before going to production.
 
+## Login brute-force protection
+
+[django-axes](https://django-axes.readthedocs.io) guards both `/login/` and `/admin/login/`:
+
+- After `AXES_FAILURE_LIMIT` (default 5) wrong passwords for the same username from the same IP,
+  that combination is blocked for `AXES_COOLOFF_MINUTES` (default 30). The blocked page returns
+  HTTP 429, even if the correct password is entered next.
+- A successful login resets the counter. Other users and other IPs are not affected.
+- Attempts and lockouts are listed in the admin under **Axes**.
+- To unlock early, run `python manage.py axes_reset`. To unlock a single user, run
+  `python manage.py axes_reset_username <user>`.
+
+The client IP comes from the entry that Heroku's router appends to `X-Forwarded-For`
+(`TRUSTED_PROXY_HOPS=1`, the production default). The values a client puts in that header itself
+are ignored, so faking it doesn't dodge the lockout. Set `TRUSTED_PROXY_HOPS=2` if you put
+Cloudflare in front of Heroku.
+
 ## Deploying (Heroku-like)
 
 - The `Procfile` runs migrations on release and serves the app with gunicorn. WhiteNoise serves the
