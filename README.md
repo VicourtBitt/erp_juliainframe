@@ -37,7 +37,7 @@ WeasyPrint (contract PDF export) needs the Pango system libraries. On Debian/Ubu
 | `views/analyzer.py` + `components/upload_form.py` | `contracts` · `/contratos/arquivo/` | Upload, filter, preview, download, edit, delete. |
 | `views/autentique.py`, `views/zapsign.py` | `contracts` · `/contratos/assinaturas/` | One page with both providers embedded in tabs (as before), plus an "open in new tab" fallback. |
 | `views/market.py` | `market` · `/mercado/` | yfinance quote + Gemini analysis, persisted history, Chart.js price chart. |
-| `ping_dbs.py` | — | Removed: there are no Supabase/Mongo free tiers to keep alive anymore. |
+| `ping_dbs.py` | `python manage.py ping_db` | Keep-alive for free-tier databases (see below). Fails loudly instead of only printing. |
 
 ## What was refactored (and why)
 
@@ -130,3 +130,19 @@ Setup (sandbox first):
   with any S3-compatible service, including Supabase Storage and Cloudflare R2.
 - For WeasyPrint on Heroku, add the `heroku-community/apt` buildpack. It installs the packages
   listed in `Aptfile`.
+
+## Keeping a free-tier Supabase project awake
+
+Supabase pauses free-tier projects after a period of inactivity. `ping_db` inserts a row and
+deletes it again through the app's own database connection (`DATABASE_URL`). If `MONGO_URI` and
+`MONGO_DB` are set and `pymongo` is installed, it does the same in MongoDB (`--skip-mongo` turns
+that off).
+
+On Heroku, add the Heroku Scheduler add-on and create a daily job:
+
+```bash
+python manage.py ping_db
+```
+
+The command exits with an error when a ping fails, so failures show up in the scheduler logs.
+

@@ -66,5 +66,5 @@
       {% endif %}
       <td class="text-end">{% include "finance/_status_toggle.html" with inst=i %}</td></tr>
   {% endfor %}</tbody>
-</table></div></div>
+</table></div>{% include "core/pagination.html" with page=installments extra_class="p-2 border-top" %}</div>
 {% endblock %}

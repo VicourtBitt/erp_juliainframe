@@ -5,13 +5,13 @@ import logging
 
 from django.conf import settings
 from django.contrib import messages
-from django.core.paginator import Paginator
 from django.http import HttpResponseBadRequest, HttpResponseForbidden, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
 
+from core.pagination import paginate
 from finance.models import Transaction
 
 from . import services
@@ -62,7 +62,7 @@ def overview(request):
             "webhook_ready": bool(settings.ASAAS_WEBHOOK_TOKEN),
             "webhook_url": request.build_absolute_uri(reverse("asaas:webhook")),
             "balance": services.get_balance() if is_configured() else None,
-            "charges": Paginator(charges, 25).get_page(request.GET.get("page")),
+            "charges": paginate(request, charges),
             "events": WebhookEvent.objects.all()[:15],
             "status": status,
         },
