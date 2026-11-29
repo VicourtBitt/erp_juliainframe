@@ -2,13 +2,14 @@ from django.urls import reverse
 
 # (section title, [(label, url name, bootstrap icon)])
 NAVIGATION = [
-    ("Principal", [("Início", "core:home", "house")]),
+    ("Principal", [("Início", "core:home", "house"), ("Clientes", "clients:list", "people")]),
     (
         "Financeiro",
         [
             ("Dashboard", "finance:dashboard", "graph-up"),
             ("Auditoria", "finance:audit", "table"),
             ("Categorias", "finance:categories", "tags"),
+            ("Asaas", "asaas:overview", "credit-card"),
         ],
     ),
     ("Recibos", [("Recibos", "receipts:list", "receipt")]),

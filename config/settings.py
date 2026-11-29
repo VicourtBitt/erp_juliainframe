@@ -48,6 +48,8 @@ INSTALLED_APPS = [
     "receipts",
     "contracts",
     "market",
+    "clients",
+    "asaas",
 ]
 
 MIDDLEWARE = [
@@ -161,6 +163,24 @@ if not DEBUG:
 # --- AI (Google Gemini) ---------------------------------------------------
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
 GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash")
+
+# --- Asaas (payments) ------------------------------------------------------
+# Keys come from the Asaas panel (Integrações > Chave de API). Use the sandbox
+# first; the production key only works with ASAAS_ENVIRONMENT=production.
+ASAAS_API_KEY = os.getenv("ASAAS_API_KEY", "")
+ASAAS_ENVIRONMENT = os.getenv("ASAAS_ENVIRONMENT", "sandbox").strip().lower()
+ASAAS_BASE_URL = os.getenv("ASAAS_BASE_URL") or (
+    "https://api.asaas.com/v3" if ASAAS_ENVIRONMENT == "production" else "https://api-sandbox.asaas.com/v3"
+)
+# Token you type when registering the webhook in Asaas; sent back on every call.
+ASAAS_WEBHOOK_TOKEN = os.getenv("ASAAS_WEBHOOK_TOKEN", "")
+ASAAS_TIMEOUT = int(os.getenv("ASAAS_TIMEOUT", "20"))
+# Generate a PDF receipt automatically when Asaas confirms a payment.
+ASAAS_AUTO_RECEIPT = env_bool("ASAAS_AUTO_RECEIPT", True)
+# Issuer data for automatic receipts (falls back to the most recent receipt).
+RECEIPT_PAYEE_NAME = os.getenv("RECEIPT_PAYEE_NAME", "")
+RECEIPT_PAYEE_DOCUMENT = os.getenv("RECEIPT_PAYEE_DOCUMENT", "")
+RECEIPT_LOCATION = os.getenv("RECEIPT_LOCATION", "")
 
 # --- External e-signature dashboards -------------------------------------
 AUTENTIQUE_URL = os.getenv("AUTENTIQUE_URL", "https://painel.autentique.com.br/documentos/todos")

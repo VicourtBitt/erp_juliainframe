@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Clientes{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1><i class="bi bi-people me-2"></i>Clientes</h1>
+  <div class="d-flex gap-2">
+    <form method="get" class="d-flex gap-2"><input class="form-control form-control-sm" name="q" value="{{ q }}" placeholder="Nome, CPF/CNPJ ou e-mail"><button class="btn btn-sm btn-outline-primary">Buscar</button></form>
+    <a class="btn btn-sm btn-primary" href="{% url 'clients:create' %}"><i class="bi bi-plus-lg"></i> Novo cliente</a>
+  </div>
+</div>
+<div class="card"><div class="table-responsive"><table class="table table-sm table-hover mb-0">
+  <thead><tr><th>Nome</th><th>CPF/CNPJ</th><th>E-mail</th><th>Celular</th><th class="text-end">Vendas</th><th>Asaas</th></tr></thead>
+  <tbody>{% for c in clients %}
+    <tr><td><a href="{{ c.get_absolute_url }}">{{ c.name }}</a></td><td>{{ c.document_display }}</td><td>{{ c.email|default:"—" }}</td>
+      <td>{{ c.phone|default:"—" }}</td><td class="text-end">{{ c.n_sales }}</td>
+      <td>{% if c.asaas_customer_id %}<i class="bi bi-check-circle text-success" title="{{ c.asaas_customer_id }}"></i><span class="visually-hidden">sincronizado</span>{% else %}—{% endif %}</td></tr>
+  {% empty %}<tr><td colspan="6" class="text-muted">Nenhum cliente cadastrado.</td></tr>{% endfor %}</tbody>
+</table></div></div>
+{% include "core/pagination.html" with page=clients %}
+{% endblock %}

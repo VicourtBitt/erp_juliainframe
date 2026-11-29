@@ -1,0 +1,46 @@
+{% extends "base.html" %}{% load brl %}
+{% block title %}Pagamento · {{ charge.installment.transaction.description }}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div><a href="{% url 'finance:transaction_detail' charge.installment.transaction_id %}" class="small"><i class="bi bi-arrow-left"></i> Venda</a>
+    <h1>{{ charge.installment.transaction.description }} <small class="text-muted fs-5">parcela {{ charge.installment.number }}/{{ charge.installment.transaction.installments_count }}</small></h1>
+    <p class="text-muted mb-0">{{ charge.value|brl }} · vence em {{ charge.due_date|date:"d/m/Y" }} · {{ charge.status_label }}</p></div>
+  {% if charge.invoice_url %}<a class="btn btn-primary" href="{{ charge.invoice_url }}" target="_blank" rel="noopener">Abrir fatura <i class="bi bi-box-arrow-up-right ms-1"></i></a>{% endif %}
+</div>
+{% for e in errors %}<div class="alert alert-warning">{{ e }}</div>{% endfor %}
+{% if not charge.is_open %}<div class="alert alert-info">Esta cobrança não está mais em aberto ({{ charge.status_label }}).</div>{% endif %}
+<div class="row g-3">
+  {% if pix %}
+  <div class="col-lg-6"><div class="card card-body text-center">
+    <h2 class="h6">Pix</h2>
+    {% if pix.encodedImage %}<img class="mx-auto my-2" style="max-width:240px" src="data:image/png;base64,{{ pix.encodedImage }}" alt="QR Code Pix">{% endif %}
+    <label class="form-label small text-start" for="pix-payload">Pix copia e cola</label>
+    <div class="input-group"><input class="form-control font-monospace small" id="pix-payload" readonly value="{{ pix.payload }}">
+      <button class="btn btn-outline-secondary" type="button" data-copy="#pix-payload">Copiar</button></div>
+    {% if pix.expirationDate %}<div class="form-text">Válido até {{ pix.expirationDate }}</div>{% endif %}
+  </div></div>
+  {% endif %}
+  {% if boleto %}
+  <div class="col-lg-6"><div class="card card-body">
+    <h2 class="h6">Boleto</h2>
+    <label class="form-label small" for="boleto-line">Linha digitável</label>
+    <div class="input-group"><input class="form-control font-monospace small" id="boleto-line" readonly value="{{ boleto.identificationField }}">
+      <button class="btn btn-outline-secondary" type="button" data-copy="#boleto-line">Copiar</button></div>
+    {% if charge.bank_slip_url %}<a class="btn btn-outline-primary mt-3" href="{{ charge.bank_slip_url }}" target="_blank" rel="noopener">Baixar boleto (PDF)</a>{% endif %}
+  </div></div>
+  {% endif %}
+  {% if charge.billing_type == "CREDIT_CARD" and charge.is_open %}
+  <div class="col-lg-6"><div class="card card-body"><h2 class="h6">Cartão de crédito</h2>
+    <p class="mb-0">Envie o link da fatura ao cliente para pagamento com cartão.</p></div></div>
+  {% endif %}
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+document.querySelectorAll("[data-copy]").forEach((b) => b.addEventListener("click", async () => {
+  const input = document.querySelector(b.dataset.copy);
+  try { await navigator.clipboard.writeText(input.value); } catch (e) { input.select(); document.execCommand("copy"); }
+  b.textContent = "Copiado!"; setTimeout(() => (b.textContent = "Copiar"), 1500);
+}));
+</script>
+{% endblock %}

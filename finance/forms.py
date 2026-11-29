@@ -6,9 +6,12 @@ from .models import Category, Transaction
 class TransactionForm(forms.ModelForm):
     class Meta:
         model = Transaction
-        fields = ["description", "category", "total_amount", "transaction_date", "installments_count"]
+        fields = ["description", "client", "category", "total_amount", "transaction_date", "installments_count"]
         widgets = {"transaction_date": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d")}
-        help_texts = {"category": "A categoria define se o lançamento é entrada ou saída."}
+        help_texts = {
+            "category": "A categoria define se o lançamento é entrada ou saída.",
+            "client": "Obrigatório para cobrar via Asaas.",
+        }
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)

@@ -15,6 +15,18 @@ from .forms import CategoryForm, PeriodForm, TransactionForm
 from .models import Category, EntryType, Installment, Transaction
 
 
+def _charges_of(transaction):
+    from asaas.models import AsaasCharge
+
+    return AsaasCharge.objects.filter(installment__transaction=transaction)
+
+
+def _open_charges_of(transaction):
+    from asaas.constants import FINAL_STATUSES
+
+    return _charges_of(transaction).exclude(status__in=FINAL_STATUSES)
+
+
 def _period_from_request(request):
     start, end = services.default_period()
     form = PeriodForm(request.GET or {"start": start, "end": end})
@@ -70,6 +82,13 @@ def installment_set_status(request, pk):
     else:
         installment.mark_paid()
         messages.success(request, f"Parcela '{installment}' marcada como paga.")
+        if installment.asaas_charges.exclude(status__in=["RECEIVED", "CONFIRMED", "RECEIVED_IN_CASH",
+                                                          "REFUNDED", "DELETED"]).exists():
+            messages.warning(
+                request,
+                "Esta parcela ainda tem uma cobrança em aberto no Asaas: cancele-a na página da venda "
+                "para o cliente não pagar em duplicidade.",
+            )
     return _redirect_back(request, reverse("finance:dashboard"))
 
 
@@ -152,11 +171,25 @@ def audit(request):
 
 
 def transaction_detail(request, pk):
-    obj = get_object_or_404(Transaction.objects.select_related("category"), pk=pk)
+    from asaas.client import is_configured
+    from asaas.constants import BillingType
+    from asaas.services import chargeable_installments
+
+    obj = get_object_or_404(Transaction.objects.select_related("category", "client"), pk=pk)
+    installments = list(obj.installments.prefetch_related("asaas_charges").order_by("number"))
+    for inst in installments:
+        charges = sorted(inst.asaas_charges.all(), key=lambda c: c.created_at, reverse=True)
+        inst.charge = next((c for c in charges if c.is_active), charges[0] if charges else None)
     return render(
         request,
         "finance/transaction_detail.html",
-        {"transaction": obj, "installments": paginate(request, obj.installments.order_by("number"), per_page=25)},
+        {
+            "transaction": obj,
+            "installments": paginate(request, installments, per_page=25),
+            "asaas_configured": is_configured(),
+            "billing_types": BillingType.choices,
+            "chargeable_count": len(chargeable_installments(obj)),
+        },
     )
 
 
@@ -167,7 +200,13 @@ def transaction_edit(request, pk):
     if request.method == "POST" and form.is_valid():
         schedule_fields = {"total_amount", "transaction_date", "installments_count"}
         schedule_changed = bool(schedule_fields & set(form.changed_data))
-        if schedule_changed and has_paid:
+        live_charges = _charges_of(obj).exclude(status="DELETED")
+        if schedule_changed and live_charges.exists():
+            form.add_error(
+                None,
+                "Esta venda possui cobranças no Asaas: cancele-as antes de alterar valor, data ou parcelas.",
+            )
+        elif schedule_changed and has_paid:
             form.add_error(
                 None,
                 "Esta transação já possui parcelas pagas: valor, data e número de parcelas não podem ser alterados. "
@@ -179,6 +218,7 @@ def transaction_edit(request, pk):
                 obj.type = obj.category.type
                 obj.save()
                 if schedule_changed:
+                    _charges_of(obj).delete()  # only cancelled charges can remain here
                     obj.rebuild_installments()
             messages.success(request, "Transação atualizada.")
             return redirect("finance:transaction_detail", pk=obj.pk)
@@ -188,7 +228,12 @@ def transaction_edit(request, pk):
 def transaction_delete(request, pk):
     obj = get_object_or_404(Transaction, pk=pk)
     if request.method == "POST":
-        obj.delete()
+        if _open_charges_of(obj).exists():
+            messages.error(request, "Cancele as cobranças em aberto no Asaas antes de apagar esta venda.")
+            return redirect("finance:transaction_detail", pk=obj.pk)
+        with db_transaction.atomic():
+            _charges_of(obj).delete()
+            obj.delete()
         messages.success(request, f"Transação '{obj}' apagada.")
         return redirect("finance:audit")
     return render(
