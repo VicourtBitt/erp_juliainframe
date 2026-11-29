@@ -68,7 +68,7 @@ class RenderingTests(TestCase):
         self.assertIn("Contrato de teste", prompt)
 
 
-@override_settings(MEDIA_ROOT=MEDIA, GEMINI_API_KEY="test")
+@override_settings(MEDIA_ROOT=MEDIA, GEMINI_API_KEY="test", BACKGROUND_TASKS_SYNC=True)
 class CreatorFlowTests(TestCase):
     @classmethod
     def tearDownClass(cls):
@@ -90,7 +90,7 @@ class CreatorFlowTests(TestCase):
         response = self.client.post(reverse("contracts:creator"), {"context": "curto"})
         self.assertContains(response, "mínimo de 50")
 
-    @mock.patch("contracts.views.generate_text", return_value=AI_RESPONSE)
+    @mock.patch("contracts.tasks.generate_text", return_value=AI_RESPONSE)
     def test_full_flow(self, gen):
         response = self.client.post(reverse("contracts:creator"), {"context": "Contrato de serviços fotográficos " * 3})
         contract = GeneratedContract.objects.get()
@@ -135,7 +135,7 @@ class CreatorFlowTests(TestCase):
         self.assertEqual(archived.extension, "pdf")
         self.assertEqual(archived.generated_from, contract)
 
-    @mock.patch("contracts.views.generate_text", return_value=AI_RESPONSE)
+    @mock.patch("contracts.tasks.generate_text", return_value=AI_RESPONSE)
     def test_edit_html_updates_fields(self, _):
         self.client.post(reverse("contracts:creator"), {"context": "x" * 60})
         contract = GeneratedContract.objects.get()

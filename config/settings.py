@@ -192,6 +192,12 @@ if not DEBUG:
 # --- AI (Google Gemini) ---------------------------------------------------
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
 GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash")
+# AI calls made inside a request must finish before Heroku's 30 s router limit.
+AI_TIMEOUT_SECONDS = int(os.getenv("AI_TIMEOUT_SECONDS", "25"))
+# Contract generation runs in the background and may take longer.
+AI_BACKGROUND_TIMEOUT_SECONDS = int(os.getenv("AI_BACKGROUND_TIMEOUT_SECONDS", "240"))
+# Run background jobs inline (tests).
+BACKGROUND_TASKS_SYNC = env_bool("BACKGROUND_TASKS_SYNC", False)
 
 # --- Asaas (payments) ------------------------------------------------------
 # Keys come from the Asaas panel (Integrações > Chave de API). Use the sandbox
