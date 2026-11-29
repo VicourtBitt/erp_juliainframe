@@ -75,13 +75,38 @@ WeasyPrint (contract PDF export) needs the Pango system libraries. On Debian/Ubu
 
 ## Migrating your existing data
 
+The importer writes to the database in `DATABASE_URL` and to the configured file storage. Rehearse
+it locally first (SQLite and `media/`, then delete both), then run it once against production:
+
 ```bash
-pip install supabase pymongo
 SUPABASE_URL=... SUPABASE_KEY=... MONGO_URI=... MONGO_DB=... \
   python manage.py import_legacy --dry-run   # check first
 SUPABASE_URL=... SUPABASE_KEY=... MONGO_URI=... MONGO_DB=... \
   python manage.py import_legacy
 ```
+
+In production, set `DATABASE_URL` and the storage variables (see below) in the same environment. A
+dry run rolls back the database but not uploaded files, so empty the bucket after one.
+
+The target can be the **same Supabase project** the Streamlit app used. Django's tables are
+prefixed with the app name (`finance_transaction`, `receipts_receipt`, `auth_user`, `django_*`...),
+so they don't clash with the old `categories`, `transactions`, `installments`, `contract_template`,
+`search_history` and `ping` tables. Drop the old tables once the import is verified.
+
+### Supabase as database and file storage
+
+- **Database:** `DATABASE_URL` = the **Session pooler** connection string (Project Settings →
+  Database), with `?sslmode=require` appended. The direct `db.<ref>.supabase.co` host is IPv6-only,
+  which Heroku can't reach.
+- **Files:** create a private bucket and S3 access keys (Storage → Settings → S3 connection). Then
+  set:
+  - `AWS_STORAGE_BUCKET_NAME`
+  - `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`
+  - `AWS_S3_REGION_NAME` (the project's region)
+  - `AWS_S3_ENDPOINT_URL=https://<project-ref>.supabase.co/storage/v1/s3`
+
+  Path-style addressing, which Supabase requires, is selected automatically when an endpoint is set.
+  No AWS account is involved; these are just the S3 protocol's variable names.
 
 The importer reads Supabase `categories`, `transactions`, `installments`, `contract_template` and
 `search_history`, plus Mongo `contracts_dashboard` and `receipts_dashboard`. Issued receipt PDFs are

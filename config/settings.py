@@ -139,6 +139,10 @@ if os.getenv("AWS_STORAGE_BUCKET_NAME"):
             "default_acl": None,
             "querystring_auth": True,
             "file_overwrite": False,
+            # Supabase Storage's S3 endpoint only supports path-style URLs.
+            "addressing_style": os.getenv("AWS_S3_ADDRESSING_STYLE") or (
+                "path" if os.getenv("AWS_S3_ENDPOINT_URL") else "auto"
+            ),
         },
     }
 
