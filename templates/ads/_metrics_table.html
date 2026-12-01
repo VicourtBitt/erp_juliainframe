@@ -1,0 +1,16 @@
+{% load ads_format %}{# rows: dicts from ads.services (name, status, subtitle, metrics); flags: show_platform, link_campaigns #}
+<div class="table-responsive"><table class="table table-sm table-hover mb-0">
+  <thead><tr>
+    <th>{{ first_header }}</th>{% if show_platform %}<th>Plataforma</th>{% endif %}<th>Status</th>
+    <th class="text-end">Investimento</th><th class="text-end">Impressões</th><th class="text-end">Cliques</th>
+    <th class="text-end">CTR</th><th class="text-end">CPC</th><th class="text-end">Resultados</th><th class="text-end">Custo/result.</th>
+  </tr></thead>
+  <tbody>{% for r in rows %}<tr>
+    <td>{% if link_campaigns %}<a href="{% url 'ads:campaign' r.campaign_pk %}?{{ request.GET.urlencode }}">{{ r.name }}</a>{% else %}{{ r.name }}{% endif %}{% if r.subtitle %}<small class="d-block text-muted">{{ r.subtitle }}</small>{% endif %}</td>
+    {% if show_platform %}<td>{% if r.platform == "meta" %}<span class="badge text-bg-primary">Meta</span>{% else %}<span class="badge text-bg-success">Google Ads</span>{% endif %}</td>{% endif %}
+    <td><small class="text-muted">{{ r.status|status_pt }}</small></td>
+    <td class="text-end text-nowrap">{{ r.spend|money }}</td><td class="text-end">{{ r.impressions|num }}</td><td class="text-end">{{ r.clicks|num }}</td>
+    <td class="text-end">{{ r.ctr|pct }}</td><td class="text-end text-nowrap">{{ r.cpc|money }}</td>
+    <td class="text-end">{{ r.results|num:0 }}</td><td class="text-end text-nowrap">{{ r.cpr|money }}</td>
+  </tr>{% empty %}<tr><td colspan="10" class="text-muted">Sem dados no período.</td></tr>{% endfor %}</tbody>
+</table></div>

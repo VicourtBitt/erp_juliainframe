@@ -24,6 +24,7 @@ COMMANDS = [
     ("saldo", "Saldo da conta Asaas"),
     ("cliente", "Parcelas em aberto de um cliente: /cliente nome"),
     ("agenda", "Compromissos dos próximos 7 dias"),
+    ("anuncios", "Investimento e resultados dos anúncios"),
     ("ajuda", "Lista de comandos"),
 ]
 
@@ -208,8 +209,36 @@ def cmd_agenda(args="") -> Reply:
     return Reply("<b>Agenda – próximos 7 dias</b>\n" + "\n".join(_appointment_line(a) for a in shown) + more)
 
 
+def _ads_line(label: str, t: dict) -> str:
+    cpr = f" ({format_brl(t['cpr'])} cada)" if t.get("cpr") is not None else ""
+    return (f"{label}: <b>{format_brl(t['spend'])}</b> · {t['clicks']} cliques · "
+            f"{t['results']:.0f} resultados{cpr}")
+
+
+def cmd_anuncios(args="") -> Reply:
+    from ads import services as ads_services
+
+    if not ads_services.configured_platforms():
+        return Reply("A integração de anúncios (Meta / Google Ads) não está configurada.")
+    today = _today()
+    yesterday = today - timedelta(days=1)
+    week = ads_services.summary(today - timedelta(days=7), yesterday)
+    day = ads_services.summary(yesterday, yesterday)
+    lines = ["<b>📣 Anúncios</b>", _ads_line(f"Ontem ({yesterday:%d/%m})", day["totals"]),
+             _ads_line("Últimos 7 dias", week["totals"])]
+    names = {"meta": "Meta", "google": "Google Ads"}
+    for key, totals in week["by_platform"].items():
+        lines.append("  " + _ads_line(names.get(key, key), totals))
+    top = week["campaigns"][:3]
+    if top:
+        lines.append("\n<b>Maiores investimentos (7 dias)</b>")
+        lines += [f"• {esc(c['campaign__name'])} – {format_brl(c['spend'])}" for c in top]
+    return Reply("\n".join(lines))
+
+
 COMMAND_HANDLERS = {
     "agenda": cmd_agenda,
+    "anuncios": cmd_anuncios,
     "start": cmd_help,
     "ajuda": cmd_help,
     "help": cmd_help,
@@ -292,13 +321,26 @@ def payment_received_text(inst: Installment) -> str:
     return f"💰 <b>Pagamento recebido</b>\n{who}{esc(tx.description)}{parts}\n<b>{format_brl(inst.amount)}</b>"
 
 
+def _ads_yesterday(today: date) -> str | None:
+    from ads import services as ads_services
+
+    if not ads_services.configured_platforms():
+        return None
+    yesterday = today - timedelta(days=1)
+    totals = ads_services.summary(yesterday, yesterday)["totals"]
+    if not totals["spend"]:
+        return None
+    return "📣 " + _ads_line("Anúncios ontem", totals)
+
+
 def digest_text(today: date | None = None) -> str | None:
     """Morning digest: today's appointments, overdue and due today. None when there's nothing to report."""
     today = today or _today()
     overdue = list(_open(Installment.objects.overdue()))
     due_today = list(_open(Installment.objects.filter(due_date=today)))
     appointments = _appointments_between(today, today)
-    if not overdue and not due_today and not appointments:
+    ads_line = _ads_yesterday(today)
+    if not overdue and not due_today and not appointments and not ads_line:
         return None
     blocks = [f"☀️ <b>Bom dia! Resumo de {today:%d/%m/%Y}</b>"]
     if appointments:
@@ -312,5 +354,7 @@ def digest_text(today: date | None = None) -> str | None:
             blocks.append(_section(f"💰 {title} – a receber", sale, 1)[0])
         if expense:
             blocks.append(_section(f"💸 {title} – a pagar", expense, 1)[0])
+    if ads_line:
+        blocks.append(ads_line)
     blocks.append("Use /pendentes para ver o mês e marcar pagamentos.")
     return "\n\n".join(blocks)

@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% load ads_format %}
+{% block title %}{{ campaign.name }}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div><a href="{% url 'ads:dashboard' %}?{{ request.GET.urlencode }}" class="small"><i class="bi bi-arrow-left"></i> Anúncios</a>
+    <h1>{{ campaign.name }}</h1>
+    <p class="text-muted mb-0">{{ campaign.get_platform_display }} · conta {{ campaign.account_id }} · {{ campaign.status|status_pt }} · {{ date_from|date:"d/m/Y" }} a {{ date_to|date:"d/m/Y" }}</p></div>
+</div>
+<div class="card card-body mb-3">{% include "ads/_period_filter.html" %}</div>
+{% include "ads/_kpis.html" %}
+{% include "ads/_chart.html" %}
+{% if unattributed_spend > 0 %}<div class="alert alert-light border small">{{ unattributed_spend|money }} deste período não têm detalhamento por anúncio (por exemplo, campanhas Performance Max do Google).</div>{% endif %}
+<div class="card mb-3"><div class="card-header bg-white fw-semibold">{% if campaign.platform == "meta" %}Conjuntos de anúncios{% else %}Grupos de anúncios{% endif %}</div>
+  {% include "ads/_metrics_table.html" with rows=groups first_header="Nome" %}
+</div>
+<div class="card"><div class="card-header bg-white fw-semibold">Anúncios</div>
+  {% include "ads/_metrics_table.html" with rows=ads first_header="Anúncio" %}
+</div>
+{% endblock %}

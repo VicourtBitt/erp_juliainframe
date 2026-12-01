@@ -131,6 +131,20 @@ calendar with the service account's e-mail ("make changes to events"). Then set
 `GOOGLE_SERVICE_ACCOUNT_JSON` and `GOOGLE_CALENDAR_ID`. The step-by-step guide is in the
 documentation's Agenda page. `python manage.py agenda_sync` re-sends anything that failed.
 
+## Ads (Meta + Google Ads)
+
+`/anuncios/` shows spend, impressions, clicks, CTR, CPC and results for each campaign, ad set or
+ad group, and ad, from Meta and Google Ads. You can filter by platform and period; there's a daily
+chart and a page per campaign. Telegram has `/anuncios`, and the morning digest includes
+yesterday's spend.
+
+- `python manage.py ads_sync` re-imports the last 7 days. Schedule it daily.
+- **Meta** needs a system-user token with `ads_read` and the ad account IDs.
+- **Google Ads** needs an approved developer token, an OAuth client and a refresh token, and the
+  customer IDs.
+
+The step-by-step setup is in the documentation's "Ads" page.
+
 ## Telegram bot
 
 You can check the finances and mark payments from Telegram. Every answer is an exact query over

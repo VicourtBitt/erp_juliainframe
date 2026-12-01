@@ -16,7 +16,7 @@ Stack
    * - Hosting
      - Heroku (gunicorn web dyno, release-phase migrations, Heroku Scheduler for daily jobs)
    * - External services
-     - Google Gemini (AI), Google Calendar, Asaas (payments), Telegram Bot API, Yahoo Finance (quotes),
+     - Google Gemini (AI), Google Calendar, Meta Marketing API, Google Ads API, Asaas (payments), Telegram Bot API, Yahoo Finance (quotes),
        Autentique / ZapSign (e-signature, embedded)
 
 Django apps (domains)
@@ -48,6 +48,8 @@ Each business area is a Django app. The *Domains* section has one page per app.
      - Asaas charges per installment, webhook, reconciliation, automatic receipts, payment links
    * - :doc:`telegram_bot <domains/telegram>`
      - Telegram bot: queries, confirm-to-pay actions, notifications and the daily digest
+   * - :doc:`ads <domains/ads>`
+     - Campaign, ad set/ad group and ad metrics imported from Meta and Google Ads
    * - :doc:`market <domains/market>`
      - Stock quote lookup plus AI analysis, with search history
 
@@ -93,6 +95,8 @@ Daily jobs (Heroku Scheduler)
      - Insert and delete a row, so a free-tier Supabase project isn't paused for inactivity
    * - ``python manage.py asaas_sync``
      - Re-read open Asaas charges, in case a webhook was missed
+   * - ``python manage.py ads_sync``
+     - Import the last 7 days of ad metrics from Meta and Google Ads
    * - ``python manage.py telegram_digest``
      - Morning summary of overdue items and what's due today, sent by Telegram
 

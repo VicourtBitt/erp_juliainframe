@@ -1,0 +1,38 @@
+{% extends "base.html" %}{% load ads_format %}
+{% block title %}Anúncios{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div><h1><i class="bi bi-megaphone me-2"></i>Anúncios</h1>
+    <p class="text-muted mb-0">Meta (Facebook/Instagram) e Google Ads · {{ date_from|date:"d/m/Y" }} a {{ date_to|date:"d/m/Y" }}</p></div>
+  {% if configured %}<form method="post" action="{% url 'ads:sync' %}">{% csrf_token %}
+    <button class="btn btn-outline-primary" {% if running %}disabled{% endif %}><i class="bi bi-arrow-repeat me-1"></i>{% if running %}Sincronizando…{% else %}Sincronizar agora{% endif %}</button></form>{% endif %}
+</div>
+
+<div class="row g-2 mb-3">
+  {% for value, label in platforms %}{% with run=runs|get_item:value %}
+  <div class="col-md-6"><div class="card card-body py-2 small">
+    <div class="d-flex justify-content-between"><strong>{{ label }}</strong>
+      {% if value in configured %}<span class="text-success">conectado</span>{% else %}<span class="text-muted">não configurado</span>{% endif %}</div>
+    {% if run %}<span class="{% if run.status == 'failed' %}text-danger{% else %}text-muted{% endif %}">Última sincronização: {{ run.started_at|date:"d/m H:i" }} · {{ run.get_status_display }}{% if run.status == "ok" %} ({{ run.rows }} linhas){% endif %}</span>
+      {% if run.error %}<div class="text-danger">{{ run.error|truncatechars:200 }}</div>{% endif %}
+    {% elif value in configured %}<span class="text-muted">Ainda não sincronizado.</span>{% endif %}
+  </div></div>{% endwith %}{% endfor %}
+</div>
+
+<div class="card card-body mb-3">{% include "ads/_period_filter.html" with show_platform_filter=True %}</div>
+{% if mixed_currencies %}<div class="alert alert-warning small">As contas usam moedas diferentes; os totais somam valores de moedas distintas.</div>{% endif %}
+{% include "ads/_kpis.html" %}
+
+{% if by_platform|length > 1 and not platform %}
+<div class="row g-3 mb-3">{% for key, t in by_platform.items %}
+  <div class="col-md-6"><div class="card card-body small"><strong>{% if key == "meta" %}Meta{% else %}Google Ads{% endif %}</strong>
+    {{ t.spend|money }} · {{ t.clicks|num }} cliques · CTR {{ t.ctr|pct }} · {{ t.results|num }} resultados ({{ t.cpr|money }} cada)</div></div>
+{% endfor %}</div>
+{% endif %}
+
+{% include "ads/_chart.html" %}
+<div class="card"><div class="card-header bg-white fw-semibold">Campanhas</div>
+  {% include "ads/_metrics_table.html" with rows=campaigns first_header="Campanha" show_platform=True link_campaigns=True %}
+</div>
+{% if not configured %}<div class="alert alert-light border small mt-3">Configure as chaves da Meta e/ou do Google Ads para importar os dados (veja a documentação, página "Ads").</div>{% endif %}
+{% endblock %}

@@ -1,0 +1,8 @@
+{% load ads_format %}
+<div class="row g-3 mb-3">
+  <div class="col-6 col-lg"><div class="card kpi h-100"><div class="card-body"><div class="kpi-label">Investimento</div><div class="kpi-value">{{ totals.spend|money }}</div></div></div></div>
+  <div class="col-6 col-lg"><div class="card kpi h-100"><div class="card-body"><div class="kpi-label">Impressões</div><div class="kpi-value">{{ totals.impressions|num }}</div></div></div></div>
+  <div class="col-6 col-lg"><div class="card kpi h-100"><div class="card-body"><div class="kpi-label">Cliques · CTR</div><div class="kpi-value">{{ totals.clicks|num }} <small class="fs-6 text-muted">{{ totals.ctr|pct }}</small></div></div></div></div>
+  <div class="col-6 col-lg"><div class="card kpi h-100"><div class="card-body"><div class="kpi-label">CPC médio</div><div class="kpi-value">{{ totals.cpc|money }}</div></div></div></div>
+  <div class="col-6 col-lg"><div class="card kpi h-100"><div class="card-body"><div class="kpi-label">Resultados · custo</div><div class="kpi-value">{{ totals.results|num }} <small class="fs-6 text-muted">{{ totals.cpr|money }}</small></div></div></div></div>
+</div>

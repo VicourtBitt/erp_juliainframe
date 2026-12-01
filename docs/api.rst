@@ -28,5 +28,7 @@ the :ref:`modindex`, and every documented function and class is in the :ref:`gen
      - :doc:`domains/asaas`
    * - ``telegram_bot.handlers``, ``telegram_bot.notify``, ``telegram_bot.api``
      - :doc:`domains/telegram`
+   * - ``ads.models``, ``ads.services``, ``ads.meta``, ``ads.google_ads``
+     - :doc:`domains/ads`
    * - ``market.models``, ``market.services``
      - :doc:`domains/market`

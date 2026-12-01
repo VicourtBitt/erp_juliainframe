@@ -1,0 +1,17 @@
+{% load static %}
+<div class="card card-body mb-3"><h2 class="h6">Investimento e cliques por dia</h2><div class="chart-box"><canvas id="adsChart"></canvas></div></div>
+{{ chart|json_script:"ads-chart-data" }}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
+<script src="{% static 'js/charts.js' %}"></script>
+<script>
+(function () {
+  const d = JSON.parse(document.getElementById("ads-chart-data").textContent);
+  JuCharts.make("adsChart", { data: { labels: d.labels, datasets: [
+      { type: "bar", label: "Investimento", data: d.spend, backgroundColor: "#2962FF", yAxisID: "y" },
+      { type: "line", label: "Cliques", data: d.clicks, borderColor: "#E8590C", backgroundColor: "#E8590C", yAxisID: "y1", tension: .2 },
+      { type: "line", label: "Resultados", data: d.results, borderColor: "#2B8A3E", backgroundColor: "#2B8A3E", yAxisID: "y1", tension: .2 },
+    ] },
+    options: { plugins: { tooltip: { callbacks: { label: (c) => c.dataset.yAxisID === "y" ? `${c.dataset.label}: ${JuCharts.money(c.parsed.y)}` : `${c.dataset.label}: ${c.parsed.y}` } } },
+      scales: { y: { ticks: { callback: (v) => JuCharts.money(v) } }, y1: { position: "right", grid: { drawOnChartArea: false }, beginAtZero: true } } } });
+})();
+</script>

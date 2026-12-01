@@ -23,6 +23,7 @@ NAVIGATION = [
             ("Assinaturas", "contracts:signatures", "pen"),
         ],
     ),
+    ("Marketing", [("Anúncios", "ads:dashboard", "megaphone")]),
     ("Mercado", [("Análise de ativos", "market:analyzer", "bar-chart-line")]),
 ]
 

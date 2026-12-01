@@ -25,6 +25,8 @@ Run them locally with ``python manage.py <command>``, or on Heroku through **Mor
      - Re-read every open Asaas charge and mirror its status (safety net for missed webhooks).
    * - ``telegram_setup <url> | --info | --delete``
      - Register, inspect or remove the Telegram webhook and the command menu.
+   * - ``ads_sync [--days N] [--platform meta|google]``
+     - Import ad metrics (default: last 7 days, replacing them so late corrections are picked up).
    * - ``agenda_sync``
      - Re-send to Google Calendar the appointments that failed or changed since their last sync.
    * - ``telegram_digest [--always]``
@@ -36,7 +38,7 @@ Run them locally with ``python manage.py <command>``, or on Heroku through **Mor
    * - ``seed_demo``
      - Development only: sample data and the user ``demo`` / ``demo12345``.
 
-Recommended Heroku Scheduler jobs, all daily: ``ping_db``, ``asaas_sync`` and ``telegram_digest``
+Recommended Heroku Scheduler jobs, all daily: ``ping_db``, ``asaas_sync``, ``ads_sync`` and ``telegram_digest``
 (at 11:00 UTC = 08:00 in Brasília).
 
 .. _legacy-import:
