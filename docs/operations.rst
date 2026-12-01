@@ -25,6 +25,8 @@ Run them locally with ``python manage.py <command>``, or on Heroku through **Mor
      - Re-read every open Asaas charge and mirror its status (safety net for missed webhooks).
    * - ``telegram_setup <url> | --info | --delete``
      - Register, inspect or remove the Telegram webhook and the command menu.
+   * - ``agenda_sync``
+     - Re-send to Google Calendar the appointments that failed or changed since their last sync.
    * - ``telegram_digest [--always]``
      - Send the morning summary to the allowed Telegram chats.
    * - ``import_legacy [--dry-run] [--skip-supabase] [--skip-mongo] [--allow-existing]``

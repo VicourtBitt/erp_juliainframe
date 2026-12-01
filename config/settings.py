@@ -53,6 +53,7 @@ INSTALLED_APPS = [
     "clients",
     "asaas",
     "telegram_bot",
+    "agenda",
 ]
 
 MIDDLEWARE = [
@@ -223,6 +224,12 @@ RECEIPT_LOCATION = os.getenv("RECEIPT_LOCATION", "")
 TELEGRAM_BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "")
 TELEGRAM_WEBHOOK_SECRET = os.getenv("TELEGRAM_WEBHOOK_SECRET", "")
 TELEGRAM_ALLOWED_CHAT_IDS = [int(x) for x in env_list("TELEGRAM_ALLOWED_CHAT_IDS") if x.lstrip("-").isdigit()]
+
+# --- Google Calendar (agenda) ---------------------------------------------------
+# Service account key (the JSON file's content, raw or base64) and the calendar
+# shared with it - for a personal account, your Gmail address.
+GOOGLE_SERVICE_ACCOUNT_JSON = os.getenv("GOOGLE_SERVICE_ACCOUNT_JSON", "")
+GOOGLE_CALENDAR_ID = os.getenv("GOOGLE_CALENDAR_ID", "")
 
 # --- External e-signature dashboards -------------------------------------
 AUTENTIQUE_URL = os.getenv("AUTENTIQUE_URL", "https://painel.autentique.com.br/documentos/todos")

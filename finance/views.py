@@ -174,6 +174,7 @@ def transaction_detail(request, pk):
     from asaas.client import is_configured
     from asaas.constants import BillingType
     from asaas.services import chargeable_installments
+    from agenda.views import new_url, upcoming_for
     from asaas.sharing import share_context, shareable_charges
 
     obj = get_object_or_404(Transaction.objects.select_related("category", "client"), pk=pk)
@@ -191,6 +192,8 @@ def transaction_detail(request, pk):
             "billing_types": BillingType.choices,
             "chargeable_count": len(chargeable_installments(obj)),
             "share": share_context(obj, shareable_charges(obj)),
+            "appointments": upcoming_for(transaction=obj),
+            "new_appointment_url": new_url(venda=obj.pk),
         },
     )
 

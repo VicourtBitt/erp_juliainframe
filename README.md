@@ -117,6 +117,20 @@ The importer reads Supabase `categories`, `transactions`, `installments`, `contr
 kept as they were, not re-rendered. Transactions without a category go to a "Sem Categoria"
 category.
 
+## Agenda and Google Calendar
+
+`/agenda/` is a month calendar of appointments: shoots, events, meetings, deliveries and so on. An
+appointment can optionally be linked to a client or a sale. Each create, edit or delete is pushed
+to your Google Calendar through a service account; changes made in Google are not read back.
+
+On a personal Gmail account the service account can't invite guests. Instead, the appointment page
+builds a WhatsApp or e-mail message for the client with an "add to Google Calendar" link.
+
+To set it up, enable the Calendar API, create a service account and a JSON key, and share your
+calendar with the service account's e-mail ("make changes to events"). Then set
+`GOOGLE_SERVICE_ACCOUNT_JSON` and `GOOGLE_CALENDAR_ID`. The step-by-step guide is in the
+documentation's Agenda page. `python manage.py agenda_sync` re-sends anything that failed.
+
 ## Telegram bot
 
 You can check the finances and mark payments from Telegram. Every answer is an exact query over

@@ -6,6 +6,7 @@ audiovisual services). It is a Django application that covers:
 
 * **cash flow** with installment plans, a dashboard and an audit view;
 * **clients** (CPF/CNPJ registry) and **payment receipts** with generated PDFs;
+* an **agenda** of appointments mirrored to Google Calendar;
 * **contracts**: an AI contract drafter, reusable templates, a file archive and e-signature links;
 * **payments through Asaas** (Pix, boleto, card) with automatic confirmation by webhook;
 * a **Telegram bot** to check pending items and mark payments from chat;
@@ -30,6 +31,7 @@ Portuguese; this documentation is in English.
    domains/core
    domains/finance
    domains/clients
+   domains/agenda
    domains/receipts
    domains/contracts
    domains/asaas

@@ -1,0 +1,12 @@
+{# Upcoming appointments card. Context: appointments, new_url, title (optional). #}
+<div class="card {{ extra_class }}">
+  <div class="card-header bg-white fw-semibold d-flex justify-content-between align-items-center">
+    <span><i class="bi bi-calendar-event me-1"></i>{{ title|default:"Próximos compromissos" }}</span>
+    <a class="btn btn-sm btn-outline-primary" href="{{ new_url }}"><i class="bi bi-plus-lg"></i> Agendar</a>
+  </div>
+  <ul class="list-group list-group-flush">
+    {% for a in appointments %}<li class="list-group-item"><a href="{{ a.get_absolute_url }}">{{ a.title }}</a>
+      <small class="d-block text-muted">{{ a.get_kind_display }} · {{ a.when_display }}{% if a.location %} · {{ a.location }}{% endif %}</small></li>
+    {% empty %}<li class="list-group-item text-muted small">Nada agendado.</li>{% endfor %}
+  </ul>
+</div>

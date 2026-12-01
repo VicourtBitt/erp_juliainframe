@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Agenda{% endblock %}
+{% block head %}<style>
+.cal { table-layout: fixed; }
+.cal td { height: 110px; vertical-align: top; padding: .25rem; }
+.cal .out { background: #f8f9fa; color: #adb5bd; }
+.cal .today { outline: 2px solid var(--bs-primary); outline-offset: -2px; }
+.cal .day-num { font-size: .8rem; font-weight: 600; text-decoration: none; }
+.cal .appt { display: block; font-size: .75rem; line-height: 1.2; padding: .1rem .3rem; margin-top: .2rem; border-radius: .25rem;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-decoration: none; color: #fff; }
+.kind-session { background: #6f42c1; } .kind-event { background: #d63384; } .kind-meeting { background: #0d6efd; }
+.kind-delivery { background: #198754; } .kind-other { background: #6c757d; }
+@media (max-width: 767px) { .cal td { height: 64px; } .cal .appt { font-size: 0; padding: 0; height: 6px; } }
+</style>{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1><i class="bi bi-calendar3 me-2"></i>Agenda</h1>
+  <a class="btn btn-primary" href="{% url 'agenda:create' %}"><i class="bi bi-plus-lg me-1"></i>Novo compromisso</a>
+</div>
+{% if not google_configured %}
+  <div class="alert alert-light border small">Os compromissos ficam só no sistema. Para enviá-los automaticamente ao seu Google Calendar,
+    configure <code>GOOGLE_SERVICE_ACCOUNT_JSON</code> e <code>GOOGLE_CALENDAR_ID</code> (veja a documentação).</div>
+{% elif pending_sync %}
+  <div class="alert alert-warning small">{{ pending_sync }} compromisso(s) não foram enviados ao Google Calendar. Abra-os para tentar de novo.</div>
+{% endif %}
+<div class="row g-3">
+  <div class="col-xl-9">
+    <div class="card">
+      <div class="card-header bg-white d-flex justify-content-between align-items-center">
+        <a class="btn btn-sm btn-outline-secondary" href="?mes={{ prev }}" aria-label="Mês anterior"><i class="bi bi-chevron-left"></i></a>
+        <span class="fw-semibold">{{ month_label }}</span>
+        <a class="btn btn-sm btn-outline-secondary" href="?mes={{ next }}" aria-label="Próximo mês"><i class="bi bi-chevron-right"></i></a>
+      </div>
+      <div class="table-responsive"><table class="table table-bordered cal mb-0">
+        <thead><tr>{% for w in weekdays %}<th class="text-center small">{{ w }}</th>{% endfor %}</tr></thead>
+        <tbody>{% for week in grid %}<tr>
+          {% for day in week %}<td class="{% if not day.in_month %}out{% endif %} {% if day.today %}today{% endif %}">
+            <a class="day-num" href="{% url 'agenda:create' %}?data={{ day.date|date:'Y-m-d' }}" title="Novo compromisso em {{ day.date|date:'d/m' }}">{{ day.date.day }}</a>
+            {% for a in day.items %}<a class="appt kind-{{ a.kind }}" href="{{ a.get_absolute_url }}" title="{{ a.title }} · {{ a.when_display }}">{% if not a.all_day %}{{ a.local_start|time:"H:i" }} {% endif %}{{ a.title }}</a>{% endfor %}
+          </td>{% endfor %}
+        </tr>{% endfor %}</tbody>
+      </table></div>
+    </div>
+  </div>
+  <div class="col-xl-3">
+    <div class="card"><div class="card-header bg-white fw-semibold">Próximos compromissos</div>
+      <ul class="list-group list-group-flush">
+        {% for a in upcoming %}<li class="list-group-item"><a href="{{ a.get_absolute_url }}">{{ a.title }}</a>
+          <small class="d-block text-muted">{{ a.when_display }}{% if a.client %} · {{ a.client }}{% endif %}</small>
+          {% if a.google_sync_error %}<small class="text-danger"><i class="bi bi-exclamation-triangle"></i> não sincronizado</small>{% endif %}</li>
+        {% empty %}<li class="list-group-item text-muted">Nada agendado.</li>{% endfor %}
+      </ul></div>
+  </div>
+</div>
+{% endblock %}

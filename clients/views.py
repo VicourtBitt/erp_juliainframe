@@ -2,6 +2,7 @@ from django.contrib import messages
 from django.db.models import Count, ProtectedError, Q, Sum
 from django.shortcuts import get_object_or_404, redirect, render
 
+from agenda.views import new_url, upcoming_for
 from core.pagination import paginate
 from finance.models import EntryType, Installment
 
@@ -47,7 +48,8 @@ def client_detail(request, pk):
     return render(
         request,
         "clients/detail.html",
-        {"client": client, "sales": sales, "open_installments": open_installments, "totals": totals},
+        {"client": client, "sales": sales, "open_installments": open_installments, "totals": totals,
+         "appointments": upcoming_for(client=client), "new_appointment_url": new_url(cliente=client.pk)},
     )
 
 

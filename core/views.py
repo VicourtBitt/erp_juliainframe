@@ -2,6 +2,7 @@ from django.db.models import Sum
 from django.shortcuts import render
 from django.utils import timezone
 
+from agenda.views import new_url, upcoming_for
 from contracts.models import Contract, GeneratedContract
 from finance.models import EntryType, Installment
 from receipts.models import Receipt
@@ -34,5 +35,7 @@ def home(request):
             "contracts_count": Contract.objects.count(),
             "drafts_count": GeneratedContract.objects.filter(final_html="").count(),
             "recent_receipts": Receipt.objects.all()[:5],
+            "appointments": upcoming_for(),
+            "new_appointment_url": new_url(),
         },
     )

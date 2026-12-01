@@ -28,6 +28,8 @@ Commands
    * - ``/cliente <nome ou CPF/CNPJ>``
      - A client's open installments, with a **🔗 Links** button per sale that has open charges.
        It returns the payment-link message as plain text, ready to forward to the client.
+   * - ``/agenda``
+     - Appointments in the next 7 days
    * - ``/ajuda``, ``/start``
      - Command list
 
@@ -42,8 +44,8 @@ Notifications
 
 * **💰 Pagamento recebido** is sent to every allowed chat when Asaas confirms a payment.
   Notification failures are logged and never affect payment processing.
-* ``python manage.py telegram_digest`` sends a morning summary of overdue items and what's due
-  today. It sends nothing when there's nothing to report; ``--always`` sends a message anyway.
+* ``python manage.py telegram_digest`` sends a morning summary of today's appointments, overdue
+  items and what's due today. It sends nothing when there's nothing to report; ``--always`` sends a message anyway.
 
 Security
 --------
