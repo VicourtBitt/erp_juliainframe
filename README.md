@@ -6,6 +6,10 @@ receipts, an AI contract drafter, a contract archive and an AI market analyst.
 This is a Django port of the Streamlit app [`st_jucontract`](https://github.com/VicourtBitt/st_jucontract).
 The UI is in Brazilian Portuguese.
 
+**Documentation:** https://vicourtbitt.github.io/erp_juliainframe/. It covers deployment,
+configuration, and what each domain and model does. Build it locally with
+`pip install -r docs/requirements.txt && python -m sphinx -b html docs docs/_build/html`.
+
 ## Quick start
 
 ```bash

@@ -2,6 +2,8 @@ from django.db import models
 
 
 class MarketAnalysis(models.Model):
+    """An AI analysis of a stock ticker, with the quote at the time it was generated."""
+
     ticker = models.CharField("ticker", max_length=20)
     symbol = models.CharField("símbolo Yahoo", max_length=30)
     company_name = models.CharField("empresa", max_length=200, blank=True)
