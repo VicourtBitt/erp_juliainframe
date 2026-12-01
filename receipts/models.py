@@ -7,6 +7,8 @@ from django.utils.text import slugify
 
 
 class Receipt(models.Model):
+    """A payment receipt with its generated PDF. Created manually or automatically on Asaas payment."""
+
     payer_name = models.CharField("contratante (quem paga)", max_length=200)
     payer_document = models.CharField("CPF/CNPJ do contratante", max_length=20)
     payee_name = models.CharField("contratado (quem recebe)", max_length=200)
@@ -42,6 +44,8 @@ class Receipt(models.Model):
 
 
 class ReceiptItem(models.Model):
+    """One line (service and price) of a receipt; the receipt total is their sum."""
+
     receipt = models.ForeignKey(Receipt, on_delete=models.CASCADE, related_name="items")
     description = models.TextField("descrição")
     price = models.DecimalField(

@@ -13,6 +13,8 @@ class EntryType(models.TextChoices):
 
 
 class Category(models.Model):
+    """A label for transactions. Its type decides whether entries are income (sale) or expense."""
+
     name = models.CharField("nome", max_length=120)
     type = models.CharField("tipo", max_length=10, choices=EntryType.choices)
 
@@ -106,6 +108,8 @@ class InstallmentQuerySet(models.QuerySet):
 
 
 class Installment(models.Model):
+    """One monthly payment of a transaction. "Overdue" is derived from the due date, never stored."""
+
     class Status(models.TextChoices):
         PENDING = "pending", "Pendente"
         PAID = "paid", "Pago"
