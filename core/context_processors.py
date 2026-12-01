@@ -2,7 +2,7 @@ from django.urls import reverse
 
 # (section title, [(label, url name, bootstrap icon)])
 NAVIGATION = [
-    ("Principal", [("Início", "core:home", "house"), ("Clientes", "clients:list", "people")]),
+    ("Principal", [("Início", "core:home", "house"), ("Agenda", "agenda:month", "calendar3"), ("Clientes", "clients:list", "people")]),
     (
         "Financeiro",
         [

@@ -17,6 +17,8 @@ the :ref:`modindex`, and every documented function and class is in the :ref:`gen
      - :doc:`domains/finance`
    * - ``clients.models``
      - :doc:`domains/clients`
+   * - ``agenda.models``, ``agenda.google_calendar``
+     - :doc:`domains/agenda`
    * - ``receipts.models``, ``receipts.pdf``
      - :doc:`domains/receipts`
    * - ``contracts.models``, ``contracts.rendering``, ``contracts.tasks``,

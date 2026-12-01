@@ -186,6 +186,23 @@ Telegram bot
      - Chat IDs allowed to use the bot. While empty, ``/start`` only replies with the sender's
        chat ID.
 
+Google Calendar (agenda)
+------------------------
+
+.. list-table::
+   :header-rows: 1
+   :widths: 32 18 50
+
+   * - Variable
+     - Default
+     - Meaning
+   * - ``GOOGLE_SERVICE_ACCOUNT_JSON``
+     - —
+     - Service account key: the JSON file's content, raw or base64. Enables the sync.
+   * - ``GOOGLE_CALENDAR_ID``
+     - —
+     - Calendar shared with the service account; for your main calendar, your Gmail address.
+
 E-signature links
 -----------------
 

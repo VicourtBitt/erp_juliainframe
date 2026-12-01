@@ -54,8 +54,11 @@
       </ul>
     </div>
   </div>
-  <div class="col-12">
-    <div class="card"><div class="card-header bg-white fw-semibold"><i class="bi bi-receipt me-1"></i>Últimos recibos
+  <div class="col-lg-6">
+    {% include "agenda/_upcoming.html" with new_url=new_appointment_url extra_class="h-100" %}
+  </div>
+  <div class="col-lg-6">
+    <div class="card h-100"><div class="card-header bg-white fw-semibold"><i class="bi bi-receipt me-1"></i>Últimos recibos
       <a class="float-end small fw-normal" href="{% url 'receipts:list' %}">Ver todos</a></div>
       <div class="table-responsive"><table class="table table-sm mb-0">
         <tbody>

@@ -21,7 +21,7 @@
       {% for t in sales %}<tr><td>{{ t.transaction_date|date:"d/m/Y" }}</td><td><a href="{% url 'finance:transaction_detail' t.pk %}">{{ t.description }}</a></td><td>{{ t.category.name }}</td><td class="text-end">{{ t.total_amount|brl }}</td></tr>
       {% empty %}<tr><td class="text-muted">Nenhuma venda. Ao lançar uma venda no <a href="{% url 'finance:dashboard' %}#novo">dashboard</a>, selecione este cliente.</td></tr>{% endfor %}
     </tbody></table></div></div></div>
-  <div class="col-lg-5"><div class="card"><div class="card-header bg-white fw-semibold">Parcelas em aberto</div>
+  <div class="col-lg-5">{% include "agenda/_upcoming.html" with new_url=new_appointment_url extra_class="mb-3" %}<div class="card"><div class="card-header bg-white fw-semibold">Parcelas em aberto</div>
     <ul class="list-group list-group-flush">
       {% for i in open_installments %}<li class="list-group-item d-flex justify-content-between"><span>{{ i.transaction.description }} <small class="text-muted">{{ i.number }}/{{ i.transaction.installments_count }} · {{ i.due_date|date:"d/m/Y" }}</small></span><span class="{% if i.is_overdue %}status-overdue{% endif %}">{{ i.amount|brl }}</span></li>
       {% empty %}<li class="list-group-item text-muted">Nada em aberto.</li>{% endfor %}

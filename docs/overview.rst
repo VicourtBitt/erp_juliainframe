@@ -16,7 +16,7 @@ Stack
    * - Hosting
      - Heroku (gunicorn web dyno, release-phase migrations, Heroku Scheduler for daily jobs)
    * - External services
-     - Google Gemini (AI), Asaas (payments), Telegram Bot API, Yahoo Finance (quotes),
+     - Google Gemini (AI), Google Calendar, Asaas (payments), Telegram Bot API, Yahoo Finance (quotes),
        Autentique / ZapSign (e-signature, embedded)
 
 Django apps (domains)
@@ -38,6 +38,8 @@ Each business area is a Django app. The *Domains* section has one page per app.
        audit and payment validation
    * - :doc:`clients <domains/clients>`
      - Client registry with validated CPF/CNPJ, linked to sales
+   * - :doc:`agenda <domains/agenda>`
+     - Appointments (shoots, meetings, deliveries…) mirrored to Google Calendar
    * - :doc:`receipts <domains/receipts>`
      - Multi-item payment receipts rendered to PDF with ReportLab
    * - :doc:`contracts <domains/contracts>`

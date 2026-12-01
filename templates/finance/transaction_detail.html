@@ -43,6 +43,7 @@
 </div>
 {% endif %}
 
+{% include "agenda/_upcoming.html" with new_url=new_appointment_url extra_class="mb-3" title="Compromissos desta venda" %}
 {% if share %}
 <div class="card card-body mb-3 border-success">
   <h2 class="h6"><i class="bi bi-send me-1"></i>Enviar links de pagamento</h2>

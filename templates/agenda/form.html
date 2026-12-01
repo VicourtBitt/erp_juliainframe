@@ -1,0 +1,50 @@
+{% extends "base.html" %}{% load brl %}
+{% block title %}{% if appointment %}{{ appointment.title }}{% else %}Novo compromisso{% endif %}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div><a href="{% url 'agenda:month' %}{% if appointment %}?mes={{ appointment.local_start|date:'Y-m' }}{% endif %}" class="small"><i class="bi bi-arrow-left"></i> Agenda</a>
+    <h1>{% if appointment %}{{ appointment.title }}{% else %}Novo compromisso{% endif %}</h1>
+    {% if appointment %}<p class="text-muted mb-0">{{ appointment.when_display }}</p>{% endif %}</div>
+  {% if appointment %}<a class="btn btn-outline-danger" href="{% url 'agenda:delete' appointment.pk %}"><i class="bi bi-trash me-1"></i>Apagar</a>{% endif %}
+</div>
+<div class="row g-3">
+  <div class="col-lg-7">
+    <form method="post" class="card card-body">{% csrf_token %}
+      {% include "core/form_errors.html" %}
+      <div class="row">
+        <div class="col-md-8">{% include "core/field.html" with field=form.title %}</div>
+        <div class="col-md-4">{% include "core/field.html" with field=form.kind %}</div>
+        <div class="col-md-6">{% include "core/field.html" with field=form.start %}</div>
+        <div class="col-md-6">{% include "core/field.html" with field=form.end %}</div>
+        <div class="col-12 mb-3"><div class="form-check">{{ form.all_day|bs }}<label class="form-check-label" for="{{ form.all_day.id_for_label }}">{{ form.all_day.label|capfirst }}</label>
+          <div class="form-text">{{ form.all_day.help_text }}</div></div></div>
+        <div class="col-12">{% include "core/field.html" with field=form.location %}</div>
+        <div class="col-md-6">{% include "core/field.html" with field=form.client %}</div>
+        <div class="col-md-6">{% include "core/field.html" with field=form.transaction %}</div>
+        <div class="col-12">{% include "core/field.html" with field=form.description %}</div>
+      </div>
+      <div><button class="btn btn-primary"><i class="bi bi-save me-1"></i>Salvar</button></div>
+    </form>
+  </div>
+  {% if appointment %}
+  <div class="col-lg-5">
+    <div class="card card-body mb-3">
+      <h2 class="h6"><i class="bi bi-google me-1"></i>Google Calendar</h2>
+      {% if not google_configured %}<p class="small text-muted mb-0">Integração não configurada: o compromisso fica só no sistema.</p>
+      {% elif appointment.google_sync_error %}
+        <div class="alert alert-warning small py-2">{{ appointment.google_sync_error }}</div>
+        <form method="post" action="{% url 'agenda:sync' appointment.pk %}">{% csrf_token %}<button class="btn btn-sm btn-outline-primary"><i class="bi bi-arrow-repeat me-1"></i>Tentar enviar de novo</button></form>
+      {% elif appointment.google_synced_at %}<p class="small text-success mb-0"><i class="bi bi-check-circle me-1"></i>Na sua agenda do Google (atualizado em {{ appointment.google_synced_at|date:"d/m/Y H:i" }}).</p>
+      {% else %}<form method="post" action="{% url 'agenda:sync' appointment.pk %}">{% csrf_token %}<button class="btn btn-sm btn-outline-primary">Enviar ao Google Calendar</button></form>{% endif %}
+    </div>
+    {% if share %}
+    <div class="card card-body border-success">
+      <h2 class="h6"><i class="bi bi-send me-1"></i>Avisar o cliente</h2>
+      <p class="small text-muted">Contas pessoais do Google não enviam convites; a mensagem traz a data e um link para o cliente adicionar à agenda dele.</p>
+      {% include "asaas/_share_buttons.html" with share_id="appt" %}
+    </div>
+    {% endif %}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

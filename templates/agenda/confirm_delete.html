@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Apagar compromisso{% endblock %}
+{% block content %}
+<div class="card border-danger" style="max-width:600px"><div class="card-body">
+  <h1 class="h4"><i class="bi bi-exclamation-triangle text-danger me-2"></i>Apagar compromisso?</h1>
+  <p><strong>{{ appointment.title }}</strong> — {{ appointment.when_display }}</p>
+  {% if appointment.google_event_id %}<p class="small text-muted">Ele também será removido do seu Google Calendar.</p>{% endif %}
+  {% if error %}<div class="alert alert-warning small">Não foi possível apagar no Google Calendar: {{ error }}</div>{% endif %}
+  <form method="post" class="d-flex flex-wrap gap-2">{% csrf_token %}
+    <button class="btn btn-danger">{% if error %}Tentar de novo{% else %}Apagar{% endif %}</button>
+    {% if error %}<button class="btn btn-outline-danger" name="local_only" value="1">Apagar só no sistema</button>{% endif %}
+    <a class="btn btn-outline-secondary" href="{{ appointment.get_absolute_url }}">Cancelar</a>
+  </form>
+</div></div>
+{% endblock %}

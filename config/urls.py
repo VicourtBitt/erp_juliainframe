@@ -16,6 +16,7 @@ urlpatterns = [
     path("clientes/", include("clients.urls")),
     path("asaas/", include("asaas.urls")),
     path("telegram/", include("telegram_bot.urls")),
+    path("agenda/", include("agenda.urls")),
 ]
 
 if settings.DEBUG:

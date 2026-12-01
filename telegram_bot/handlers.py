@@ -23,6 +23,7 @@ COMMANDS = [
     ("resumo", "Resumo financeiro do mês"),
     ("saldo", "Saldo da conta Asaas"),
     ("cliente", "Parcelas em aberto de um cliente: /cliente nome"),
+    ("agenda", "Compromissos dos próximos 7 dias"),
     ("ajuda", "Lista de comandos"),
 ]
 
@@ -184,7 +185,31 @@ def cmd_cliente(args="") -> Reply:
     return Reply(f"{header}\n\n{text}", buttons)
 
 
+def _appointments_between(first_day: date, last_day: date):
+    from agenda.models import Appointment
+
+    start, end = Appointment.all_day_bounds(first_day, last_day)
+    return list(Appointment.objects.filter(start__lte=end, end__gte=start).select_related("client"))
+
+
+def _appointment_line(appt) -> str:
+    when = "dia inteiro" if appt.all_day else f"{appt.local_start:%H:%M}–{appt.local_end:%H:%M}"
+    extra = "".join(f" · {esc(v)}" for v in (appt.client.name if appt.client_id else "", appt.location) if v)
+    return f"• {appt.local_start:%d/%m} {when} · <b>{esc(appt.title)}</b>{extra}"
+
+
+def cmd_agenda(args="") -> Reply:
+    today = _today()
+    items = _appointments_between(today, today + timedelta(days=7))
+    if not items:
+        return Reply("<b>Agenda – próximos 7 dias</b>\nNada agendado. ✅")
+    shown = items[:MAX_ITEMS]
+    more = f"\n…e mais {len(items) - len(shown)}" if len(items) > len(shown) else ""
+    return Reply("<b>Agenda – próximos 7 dias</b>\n" + "\n".join(_appointment_line(a) for a in shown) + more)
+
+
 COMMAND_HANDLERS = {
+    "agenda": cmd_agenda,
     "start": cmd_help,
     "ajuda": cmd_help,
     "help": cmd_help,
@@ -268,13 +293,16 @@ def payment_received_text(inst: Installment) -> str:
 
 
 def digest_text(today: date | None = None) -> str | None:
-    """Morning digest: overdue and due today. None when there's nothing to report."""
+    """Morning digest: today's appointments, overdue and due today. None when there's nothing to report."""
     today = today or _today()
     overdue = list(_open(Installment.objects.overdue()))
     due_today = list(_open(Installment.objects.filter(due_date=today)))
-    if not overdue and not due_today:
+    appointments = _appointments_between(today, today)
+    if not overdue and not due_today and not appointments:
         return None
     blocks = [f"☀️ <b>Bom dia! Resumo de {today:%d/%m/%Y}</b>"]
+    if appointments:
+        blocks.append("📅 <b>Hoje na agenda</b>\n" + "\n".join(_appointment_line(a) for a in appointments))
     for title, items in (("Vence hoje", due_today), ("Vencidas", overdue)):
         if not items:
             continue
