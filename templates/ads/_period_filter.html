@@ -1,0 +1,12 @@
+<form class="d-flex flex-wrap align-items-end gap-2" method="get">
+  {% if show_platform_filter %}<div><label class="form-label small mb-0" for="plataforma">Plataforma</label>
+    <select class="form-select form-select-sm" id="plataforma" name="plataforma"><option value="">Todas</option>
+      {% for v, l in platforms %}<option value="{{ v }}" {% if platform == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>{% endif %}
+  <div class="btn-group btn-group-sm" role="group" aria-label="Período">
+    {% for p, label in presets %}<a class="btn btn-outline-primary {% if preset == p %}active{% endif %}" href="?periodo={{ p }}{% if platform %}&plataforma={{ platform }}{% endif %}">{{ label }}</a>{% endfor %}
+  </div>
+  <div><label class="form-label small mb-0" for="de">De</label><input class="form-control form-control-sm" type="date" id="de" name="de" value="{{ date_from|date:'Y-m-d' }}"></div>
+  <div><label class="form-label small mb-0" for="ate">Até</label><input class="form-control form-control-sm" type="date" id="ate" name="ate" value="{{ date_to|date:'Y-m-d' }}"></div>
+  {% if platform %}<input type="hidden" name="plataforma" value="{{ platform }}">{% endif %}
+  <button class="btn btn-sm btn-outline-primary">Aplicar</button>
+</form>

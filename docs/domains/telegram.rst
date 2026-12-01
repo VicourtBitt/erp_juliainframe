@@ -30,6 +30,8 @@ Commands
        It returns the payment-link message as plain text, ready to forward to the client.
    * - ``/agenda``
      - Appointments in the next 7 days
+   * - ``/anuncios``
+     - Ad spend and results: yesterday, last 7 days per platform, top campaigns
    * - ``/ajuda``, ``/start``
      - Command list
 

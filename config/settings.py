@@ -54,6 +54,7 @@ INSTALLED_APPS = [
     "asaas",
     "telegram_bot",
     "agenda",
+    "ads",
 ]
 
 MIDDLEWARE = [
@@ -230,6 +231,25 @@ TELEGRAM_ALLOWED_CHAT_IDS = [int(x) for x in env_list("TELEGRAM_ALLOWED_CHAT_IDS
 # shared with it - for a personal account, your Gmail address.
 GOOGLE_SERVICE_ACCOUNT_JSON = os.getenv("GOOGLE_SERVICE_ACCOUNT_JSON", "")
 GOOGLE_CALENDAR_ID = os.getenv("GOOGLE_CALENDAR_ID", "")
+
+# --- Ads (Meta + Google Ads) ---------------------------------------------------
+# Meta: system-user access token with ads_read, and ad account IDs (with or without "act_").
+META_ACCESS_TOKEN = os.getenv("META_ACCESS_TOKEN", "")
+META_AD_ACCOUNT_IDS = env_list("META_AD_ACCOUNT_IDS")
+META_API_VERSION = os.getenv("META_API_VERSION", "v23.0")
+# Meta "actions" counted as results (leads, conversations started...).
+META_RESULT_ACTION_TYPES = env_list(
+    "META_RESULT_ACTION_TYPES",
+    "lead,onsite_conversion.lead_grouped,onsite_conversion.messaging_conversation_started_7d",
+)
+# Google Ads: developer token, OAuth client + refresh token, and customer IDs (dashes allowed).
+GOOGLE_ADS_DEVELOPER_TOKEN = os.getenv("GOOGLE_ADS_DEVELOPER_TOKEN", "")
+GOOGLE_ADS_CLIENT_ID = os.getenv("GOOGLE_ADS_CLIENT_ID", "")
+GOOGLE_ADS_CLIENT_SECRET = os.getenv("GOOGLE_ADS_CLIENT_SECRET", "")
+GOOGLE_ADS_REFRESH_TOKEN = os.getenv("GOOGLE_ADS_REFRESH_TOKEN", "")
+GOOGLE_ADS_CUSTOMER_IDS = env_list("GOOGLE_ADS_CUSTOMER_IDS")
+GOOGLE_ADS_LOGIN_CUSTOMER_ID = os.getenv("GOOGLE_ADS_LOGIN_CUSTOMER_ID", "")  # manager (MCC) account, if any
+GOOGLE_ADS_API_VERSION = os.getenv("GOOGLE_ADS_API_VERSION", "v21")
 
 # --- External e-signature dashboards -------------------------------------
 AUTENTIQUE_URL = os.getenv("AUTENTIQUE_URL", "https://painel.autentique.com.br/documentos/todos")

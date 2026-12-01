@@ -203,6 +203,47 @@ Google Calendar (agenda)
      - —
      - Calendar shared with the service account; for your main calendar, your Gmail address.
 
+Ads (Meta and Google Ads)
+-------------------------
+
+.. list-table::
+   :header-rows: 1
+   :widths: 32 18 50
+
+   * - Variable
+     - Default
+     - Meaning
+   * - ``META_ACCESS_TOKEN``
+     - —
+     - System-user token with ``ads_read``.
+   * - ``META_AD_ACCOUNT_IDS``
+     - —
+     - Ad account IDs, comma-separated (``act_`` optional).
+   * - ``META_API_VERSION``
+     - ``v23.0``
+     - Graph API version.
+   * - ``META_RESULT_ACTION_TYPES``
+     - leads + messaging conversations
+     - Action types counted as "results".
+   * - ``GOOGLE_ADS_DEVELOPER_TOKEN``
+     - —
+     - From Google Ads → API Center (needs approval for real accounts).
+   * - ``GOOGLE_ADS_CLIENT_ID`` / ``GOOGLE_ADS_CLIENT_SECRET``
+     - —
+     - OAuth client (Desktop app).
+   * - ``GOOGLE_ADS_REFRESH_TOKEN``
+     - —
+     - Refresh token for a user with access to the account (scope ``adwords``).
+   * - ``GOOGLE_ADS_CUSTOMER_IDS``
+     - —
+     - Ad account number(s), dashes allowed.
+   * - ``GOOGLE_ADS_LOGIN_CUSTOMER_ID``
+     - —
+     - Manager (MCC) account number, when access goes through it.
+   * - ``GOOGLE_ADS_API_VERSION``
+     - ``v21``
+     - Google Ads API version.
+
 E-signature links
 -----------------
 

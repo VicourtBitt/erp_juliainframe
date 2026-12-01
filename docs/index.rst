@@ -10,6 +10,7 @@ audiovisual services). It is a Django application that covers:
 * **contracts**: an AI contract drafter, reusable templates, a file archive and e-signature links;
 * **payments through Asaas** (Pix, boleto, card) with automatic confirmation by webhook;
 * a **Telegram bot** to check pending items and mark payments from chat;
+* **ad performance** from Meta and Google Ads (campaigns, ad sets/ad groups and ads);
 * an **AI market analyst** for stock tickers.
 
 It is a port of the earlier Streamlit app ``st_jucontract``. The user interface is in Brazilian
@@ -36,6 +37,7 @@ Portuguese; this documentation is in English.
    domains/contracts
    domains/asaas
    domains/telegram
+   domains/ads
    domains/market
 
 .. toctree::
